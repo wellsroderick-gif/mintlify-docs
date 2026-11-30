@@ -8,7 +8,8 @@ name: Auto-merge help PRs
 #
 #   select  after the Help PR checks finish, hourly, or by hand: is any help PR green? No key.
 #   sweep   only when select found one: the path veto, the release-proof gate, the merge pinned
-#           to the head, and closing the help ticket (scripts/ci/help-merge-gate.mjs).
+#           to the head, closing the help ticket, then the path-hold stall scan (WR-48828;
+#           scripts/ci/help-merge-gate.mjs).
 #   close   whenever a PR into main merges: close the ticket it names. The sweep's own merges
 #           start no workflow (GITHUB_TOKEN), so the sweep closes those itself.
 #
