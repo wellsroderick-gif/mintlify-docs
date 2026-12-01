@@ -8,6 +8,7 @@
  * Linear key (Environment `linear-robot`, main only) can be read. The six content checks run in
  * help-pr-checks.yml, on the PR's code, with no secrets.
  *
+ *   stall   Optional standalone path-hold stall scan (WR-48828); sweep runs the same scan at its tail.
  *   select  Count the open help PRs whose Help PR checks passed on their head, plus the open PRs
  *           whose branch names no ticket and whose no-ticket notice is missing or names an older
  *           head. GitHub reads only, no Linear key. The sweep job, which holds the key, runs only
@@ -89,6 +90,10 @@ export const NEEDS_HUMAN_INPUT_STATUS_NAMES = Object.freeze([
 ]);
 export const REVIEW_MARKER = "<!-- wr-ca-review -->";
 export const SMOKE_STATE = "Ready for Smoke Test";
+/** Path-held lane PR stall alarm (WR-48828). */
+export const PATH_STALL_MARKER = "<!-- wr-help-path-stall -->";
+export const STALL_ALARM_HOURS = 24;
+const VERDICT_PASS_RE = /^\*\*Review \(command-admin\):\*\*\s*pass\s*$/im;
 const REVIEWED_SHA_RE = /^Reviewed-SHA:\s*([0-9a-f]{40})\s*$/im;
 
 // ---- pure decisions -----------------------------------------------------------------------------
@@ -190,9 +195,18 @@ export function wakeCount({ ready, noticesDue }) {
  * @param {Array<{ filename?: string, previous_filename?: string }>} files GitHub REST `pulls/<n>/files`
  */
 export function judgePaths(files) {
-  const names = (files ?? []).flatMap((f) => [f?.filename, f?.previous_filename]).filter(Boolean).map(String);
-  const hit = names.find((n) => VETO_PREFIXES.some((p) => n.startsWith(p)));
+  const vetoed = vetoedPaths(files);
+  const hit = vetoed[0];
   return hit ? { ok: false, reason: `it touches \`${hit}\`, and workflow or script changes merge by hand` } : { ok: true, reason: "content only" };
+}
+
+/**
+ * Every path under the help merge gate's veto prefixes touched by this PR.
+ * @param {Array<{ filename?: string, previous_filename?: string }>} files
+ */
+export function vetoedPaths(files) {
+  const names = [...new Set((files ?? []).flatMap((f) => [f?.filename, f?.previous_filename]).filter(Boolean).map(String))];
+  return names.filter((n) => VETO_PREFIXES.some((p) => n.startsWith(p))).sort();
 }
 
 /**
@@ -274,6 +288,21 @@ export function newestReviewedSha(comments) {
 }
 
 /**
+ * When the newest command-admin review verdict passed (for stall age).
+ * @param {Array<{ body?: string | null, createdAt?: string | null }>} comments
+ */
+export function reviewPassVerdictAt(comments) {
+  const verdicts = (comments ?? [])
+    .filter((c) => String(c?.body ?? "").includes(REVIEW_MARKER))
+    .sort((a, b) => Date.parse(b?.createdAt ?? "") - Date.parse(a?.createdAt ?? ""));
+  if (verdicts.length === 0) return null;
+  const body = String(verdicts[0].body ?? "");
+  if (!VERDICT_PASS_RE.test(body)) return null;
+  const t = Date.parse(verdicts[0]?.createdAt ?? "");
+  return Number.isFinite(t) ? t : null;
+}
+
+/**
  * @param {string[]} issueLabelNames
  * @param {string[]} groupChildNames
  */
@@ -341,6 +370,65 @@ export function judgeLaneTicket(issue, headSha, opts = {}) {
 export function laneSweepTicketGate(headRef, issue, headSha, opts = {}) {
   if (!isLaneBranch(headRef)) return { ok: true, reason: "not a lane branch" };
   return judgeLaneTicket(issue, headSha, opts);
+}
+
+/**
+ * Path-held lane PR stall alarm (WR-48828). Unlike command-admin `stallAlarmEligible`, a path veto
+ * always leaves `<!-- wr-help-merge-gate -->` on the PR — that hold does not suppress this alarm.
+ * @param {{
+ *   ticket: any,
+ *   headSha: string,
+ *   pathsVeto: boolean,
+ *   checksOk: boolean,
+ *   liveBlocker: boolean,
+ *   nowMs: number,
+ *   needsHumanInputChildNames?: string[],
+ * }} args
+ */
+export function pathStallEligible({ ticket, headSha, pathsVeto, checksOk, liveBlocker, nowMs, needsHumanInputChildNames = [] }) {
+  if (!pathsVeto) return { eligible: false, reason: "no path veto" };
+  if (!checksOk) return { eligible: false, reason: "Help PR checks not green" };
+  if (liveBlocker) return { eligible: false, reason: "live blocker" };
+  const lane = judgeLaneTicket(ticket, headSha, { needsHumanInputChildNames });
+  if (!lane.ok) return { eligible: false, reason: `ticket: ${lane.reason}` };
+  const reviewedAt = reviewPassVerdictAt(ticket?.comments?.nodes ?? []);
+  if (reviewedAt === null) return { eligible: false, reason: "no review-pass verdict timestamp" };
+  const ageH = (nowMs - reviewedAt) / (60 * 60 * 1000);
+  if (ageH < STALL_ALARM_HOURS) return { eligible: false, reason: `review-pass only ${ageH.toFixed(1)}h ago` };
+  return { eligible: true, reason: `review-pass ${ageH.toFixed(1)}h ago`, reviewedAt, ageH };
+}
+
+/**
+ * @param {{ prNumber: number, headRef: string, url: string, ageH: number, vetoed: string[] }} args
+ */
+export function pathStallCommentBody({ prNumber, headRef, url, ageH, vetoed }) {
+  return [
+    PATH_STALL_MARKER,
+    `**Help path-hold stall** — PR #${prNumber} (\`${headRef}\`) has been green and \`review-pass\` for about ${ageH.toFixed(0)} hours, but the help merge gate still path-holds it (\`${vetoed.join("`, `")}\`). \`GITHUB_TOKEN\` cannot merge workflow or script changes; a desktop admin must.`,
+    "",
+    `**Morning Fleet Digest:** include this ticket under help-center path-hold stalls (review-pass + path veto + checks green, ≥ ${STALL_ALARM_HOURS}h).`,
+    "",
+    `PR: ${url}`,
+  ].join("\n");
+}
+
+/**
+ * Exactly one admin-merge line for a path-vetoed lane PR (WR-48828 contract for WR-48829).
+ * @param {{ repo: string, pr: number, headSha: string }} o
+ */
+export function adminMergeCommandLine({ repo, pr, headSha }) {
+  return `gh pr merge ${pr} -R ${repo} --squash --delete-branch --match-head-commit ${headSha} --admin`;
+}
+
+/**
+ * @param {{ pr: number, key: string, vetoed: string[], repo: string, headSha: string }} o
+ */
+export function adminRequiredHandMergeText({ pr, key, vetoed, repo, headSha }) {
+  return [
+    `ADMIN REQUIRED -- PR #${pr} (${key}) passes every help gate, but the help merge gate path-vetoes: ${vetoed.join(", ")}.`,
+    "GitHub Actions cannot admin-merge these paths. Commander or the admin-merge-runner desktop routine runs exactly this one line:",
+    `  ${adminMergeCommandLine({ repo, pr, headSha })}`,
+  ].join("\n");
 }
 
 /**
@@ -471,7 +559,7 @@ async function linearAll(query, vars, pick, maxPages = 20) {
 /** @type {string[] | null} */
 let cachedNeedsHumanInputChildNames = null;
 
-async function loadNeedsHumanInputChildNames() {
+export async function loadNeedsHumanInputChildNames() {
   if (!cachedNeedsHumanInputChildNames) {
     const data = await linear(
       `query($name:String!){ issueLabels(filter:{ parent:{ name:{ eq:$name } } }, first:50){ nodes{ name } } }`,
@@ -483,7 +571,7 @@ async function loadNeedsHumanInputChildNames() {
 }
 
 /** @param {string} key */
-async function readTicket(key) {
+export async function readTicket(key) {
   const d = await linear(
     `query($id:String!){ issue(id:$id){ id identifier team{ key } state{ name type } labels{ nodes{ name } } project{ name } comments(first:50){ nodes{ body createdAt } } } }`,
     { id: key },
@@ -495,7 +583,7 @@ async function readTicket(key) {
 }
 
 /** Blockers are `inverseRelations` of type `blocks`: the `issue` on that edge blocks this one. @param {string} key */
-async function readBlockers(key) {
+export async function readBlockers(key) {
   const r = await linearAll(
     `query($id:String!, $after:String){ issue(id:$id){ inverseRelations(first:100, after:$after){ nodes{ type issue{ identifier state{ type } labels{ nodes{ name } } } } pageInfo{ hasNextPage endCursor } } } }`,
     { id: key },
@@ -514,7 +602,7 @@ async function readBlockers(key) {
 }
 
 /** Completed Releases whose manifest names one of `keys`, with their comments. @param {string[]} keys */
-async function readReleases(keys) {
+export async function readReleases(keys) {
   if (keys.length === 0) return [];
   const all = await linearAll(
     `query($after:String){ issues(filter:{ project:{ name:{ eq:"Releases" } }, state:{ type:{ eq:"completed" } } }, first:100, after:$after){ nodes{ identifier description state{ type } project{ name } } pageInfo{ hasNextPage endCursor } } }`,
@@ -542,7 +630,7 @@ async function readReleases(keys) {
 }
 
 /** The ticket named by every MERGED PR into main: this repo's release record. */
-async function mergedKeys() {
+export async function mergedKeys() {
   const keys = new Set();
   for (let page = 1; page <= 10; page++) {
     const prs = await gh(`repos/${REPO}/pulls?state=closed&base=main&per_page=100&page=${page}`);
@@ -796,12 +884,102 @@ async function sweep() {
       process.exitCode = 1;
     }
   }
+  await stall();
+}
+
+/** Path-hold stall scan for lane PRs (WR-48828). */
+async function stall() {
+  let needsHumanInputChildNames;
+  try {
+    needsHumanInputChildNames = await loadNeedsHumanInputChildNames();
+  } catch (e) {
+    console.error(`help-merge-gate stall: Needs Human Input labels unreadable (${errText(e)})`);
+    process.exitCode = 1;
+    return;
+  }
+  const open = await openPrs();
+  let merged = null;
+  for (const { pr, checks } of await judged(open)) {
+    if (!isLaneBranch(pr.head.ref)) continue;
+    const key = ticketKeyOf({ headRef: pr.head.ref, title: pr.title });
+    if (!key) continue;
+    const files = await gh(`repos/${REPO}/pulls/${pr.number}/files?per_page=100`);
+    const paths = judgePaths(files);
+    if (paths.ok) continue;
+    const vetoed = vetoedPaths(files);
+    let liveBlocker = true;
+    try {
+      const blockers = await readBlockers(key);
+      const needsRelease = blockers.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
+      if (blockers.blockers.length && !merged) merged = await mergedKeys();
+      liveBlocker = !judgeBlockers(blockers, { releases: await readReleases(needsRelease), mergedKeys: merged ?? new Set() }).ok;
+    } catch (e) {
+      log(`  stall #${pr.number} ${key}: blockers unreadable (${errText(e)}), skip`);
+      continue;
+    }
+    let ticket;
+    try {
+      ticket = await readTicket(key);
+    } catch (e) {
+      log(`  stall #${pr.number} ${key}: ticket unreadable (${errText(e)}), skip`);
+      continue;
+    }
+    const elig = pathStallEligible({
+      ticket,
+      headSha: pr.head.sha,
+      pathsVeto: true,
+      checksOk: checks.ok,
+      liveBlocker,
+      nowMs: Date.now(),
+      needsHumanInputChildNames,
+    });
+    if (!elig.eligible) {
+      log(`  stall #${pr.number} ${key}: not yet (${elig.reason})`);
+      continue;
+    }
+    const already = (ticket.comments?.nodes ?? []).some((/** @type {any} */ c) => String(c?.body ?? "").includes(PATH_STALL_MARKER));
+    if (already) continue;
+    const url = pr.html_url ?? `https://github.com/${REPO}/pull/${pr.number}`;
+    const body = pathStallCommentBody({
+      prNumber: pr.number,
+      headRef: pr.head.ref,
+      url,
+      ageH: elig.ageH ?? STALL_ALARM_HOURS,
+      vetoed,
+    });
+    if (DRY) {
+      log(`  [dry-run] path stall alarm on ${key} for #${pr.number}`);
+      continue;
+    }
+    const d = await linear(`query($id:String!){ issue(id:$id){ id labels{ nodes{ id name } } } }`, { id: key });
+    const issueId = d?.issue?.id;
+    if (!issueId) throw new Error(`${key}: issue not found for path stall`);
+    await comment(issueId, body);
+    const names = (d.issue.labels?.nodes ?? []).map((/** @type {any} */ n) => n?.name);
+    if (!names.includes(FLAT_NEEDS_HUMAN_INPUT_LABEL)) {
+      const label = await linear(
+        `query($name:String!){ issueLabels(filter:{ name:{ eq:$name } }){ nodes{ id } } }`,
+        { name: FLAT_NEEDS_HUMAN_INPUT_LABEL },
+      );
+      const labelId = label?.issueLabels?.nodes?.[0]?.id;
+      if (!labelId) throw new Error(`flat label ${FLAT_NEEDS_HUMAN_INPUT_LABEL} not found`);
+      const labelIds = (d.issue.labels?.nodes ?? []).map((/** @type {any} */ n) => n.id);
+      if (!labelIds.includes(labelId)) labelIds.push(labelId);
+      const u = await linear(
+        `mutation($id:String!, $labelIds:[String!]!){ issueUpdate(id:$id, input:{ labelIds:$labelIds }){ success } }`,
+        { id: issueId, labelIds },
+      );
+      if (!u?.issueUpdate?.success) throw new Error(`could not add ${FLAT_NEEDS_HUMAN_INPUT_LABEL} on ${key}`);
+    }
+    log(`  stall #${pr.number} ${key}: path-hold alarm posted, needs-human-input stamped`);
+  }
 }
 
 /** @type {Record<string, { needs: string[], run: () => Promise<void> }>} */
 const MODES = {
   select: { needs: ["GH_TOKEN"], run: select },
   sweep: { needs: ["GH_TOKEN", "LINEAR_API_KEY"], run: sweep },
+  stall: { needs: ["GH_TOKEN", "LINEAR_API_KEY"], run: stall },
   close: {
     needs: ["LINEAR_API_KEY"],
     run: () =>
@@ -817,7 +995,7 @@ const MODES = {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mode = MODES[process.argv[2] ?? ""];
   if (!mode) {
-    console.error("usage: help-merge-gate.mjs select | sweep | close");
+    console.error("usage: help-merge-gate.mjs select | sweep | stall | close");
     process.exitCode = 1;
   } else {
     // Names only, never values.
