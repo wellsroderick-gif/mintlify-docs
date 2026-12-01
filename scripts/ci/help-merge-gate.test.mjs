@@ -19,6 +19,7 @@ import {
   helpCandidates,
   holdCommentBody,
   isLaneBranch,
+  keysFromMergedHelpPr,
   judgeBlockers,
   judgeChecks,
   judgeLaneTicket,
@@ -27,6 +28,14 @@ import {
   keyFromBranch,
   laneSweepTicketGate,
   newestReviewedSha,
+  PATH_STALL_MARKER,
+  STALL_ALARM_HOURS,
+  adminMergeCommandLine,
+  adminRequiredHandMergeText,
+  pathStallCommentBody,
+  pathStallEligible,
+  reviewPassVerdictAt,
+  vetoedPaths,
   noTicketCommentBody,
   noTicketDecision,
   noTicketPrs,
@@ -35,6 +44,7 @@ import {
   ticketKeyOf,
   wakeCount,
 } from "./help-merge-gate.mjs";
+import { evaluateHandMergeCheck } from "./help-hand-merge.mjs";
 import { manifestFrom, proofFromReleases } from "./release-proof-core.mjs";
 
 const REPO = "wellsroderick-gif/mintlify-docs";
@@ -56,12 +66,37 @@ describe("which ticket a PR names", () => {
   it("the branch wins over the title", () => {
     assert.equal(ticketKeyOf({ headRef: "mintlify-mcp/wr-5608-heading-casing-fix", title: "Heading casing (WR-3093)" }), "WR-5608");
   });
-  it("a keyless branch falls back to the ONE key in the title", () => {
-    assert.equal(ticketKeyOf({ headRef: "mintlify-mcp/fix-life-buoy-icon", title: "Fix Contact Us card icon (WR-5438)" }), "WR-5438");
+  it("a keyless branch uses shared title grammar: one leading key, not passing mentions", () => {
+    assert.equal(
+      ticketKeyOf({ headRef: "mintlify-mcp/fix-life-buoy-icon", title: "Fix Contact Us card icon (WR-5438)" }),
+      null,
+    );
+    assert.equal(ticketKeyOf({ headRef: "mintlify-mcp/fix", title: "fix: thing (WR-1)" }), null);
+    assert.equal(ticketKeyOf({ headRef: "mintlify-mcp/fix", title: "WR-1: x (prep for WR-2)" }), "WR-1");
   });
-  it("two keys in the title is ambiguous, so no ticket", () => {
+  it("batch-leading titles without a ticket branch stay ambiguous for single-ticket close", () => {
+    assert.equal(ticketKeyOf({ headRef: "mintlify-mcp/settings", title: "WR-46710, WR-46711: batch" }), null);
     assert.equal(ticketKeyOf({ headRef: "mintlify-mcp/settings", title: "Billing sweep (WR-3628, WR-3665)" }), null);
     assert.equal(ticketKeyOf({ headRef: "mintlify-mcp/settings", title: "Billing sweep" }), null);
+  });
+  it("WR-47684-SMK-3: lane branch still wins; titleStrongKeys sole key when no branch", () => {
+    assert.equal(ticketKeyOf({ headRef: "cursor/wr-47684-slug", title: "WR-9999: ignored" }), "WR-47684");
+    assert.equal(ticketKeyOf({ headRef: "mintlify-mcp/update", title: "WR-5438: Fix icon" }), "WR-5438");
+  });
+});
+
+describe("keysFromMergedHelpPr (WR-47608 S3 / release-proof merged set)", () => {
+  it("WR47684-SMK-2: batch title without ticket branch adds both keys", () => {
+    const keys = keysFromMergedHelpPr("mintlify-mcp/update", "WR-46710, WR-46711: batch");
+    assert.deepEqual([...keys].sort(), ["WR-46710", "WR-46711"]);
+  });
+  it("WR47684-SMK-2: passing mention in title does not add a second merged key", () => {
+    const keys = keysFromMergedHelpPr("mintlify-mcp/wr-1-x", "WR-1: x (prep for WR-2)");
+    assert.deepEqual([...keys].sort(), ["WR-1"]);
+  });
+  it("branch and title batch union (parity with command-admin keysFromMergedPr)", () => {
+    const keys = keysFromMergedHelpPr("mintlify-mcp/wr-46710-batch", "WR-46710, WR-46711: batch");
+    assert.deepEqual([...keys].sort(), ["WR-46710", "WR-46711"]);
   });
 });
 
@@ -160,6 +195,9 @@ describe("path veto", () => {
     assert.equal(judgePaths([{ filename: "guides/events.mdx" }, { filename: ".github/workflows/auto-merge-help-prs.yml" }]).ok, false);
     assert.equal(judgePaths([{ filename: "scripts/ci/help-merge-gate.mjs" }]).ok, false);
     assert.equal(judgePaths([{ filename: "guides/x.mjs", previous_filename: "scripts/ci/help-merge-gate.mjs" }]).ok, false);
+  });
+  it("vetoedPaths lists every vetoed path", () => {
+    assert.deepEqual(vetoedPaths([{ filename: "guides/x.mdx" }, { filename: "scripts/ci/a.mjs" }]), ["scripts/ci/a.mjs"]);
   });
 });
 
@@ -307,6 +345,103 @@ describe("lane ticket merge gate (WR-35114)", () => {
     });
     assert.equal(judgeLaneTicket(t, HEAD, nhiOpts).ok, true);
     assert.equal(newestReviewedSha(t.comments.nodes), HEAD);
+  });
+});
+
+describe("path-hold stall (WR-48828)", () => {
+  const HEAD = "a".repeat(40);
+  const now = Date.parse("2026-11-30T12:00:00Z");
+  const oldVerdictAt = new Date(now - (STALL_ALARM_HOURS + 2) * 60 * 60 * 1000).toISOString();
+  const passComment = {
+    createdAt: oldVerdictAt,
+    body: `${REVIEW_MARKER}\n**Review (command-admin):** pass\nReviewed-SHA: ${HEAD}`,
+  };
+  const readyTicket = laneTicket({
+    labels: { nodes: [{ name: "repo:mintlify-docs" }, { name: PASS_LABEL }] },
+    comments: { nodes: [passComment] },
+  });
+
+  it("reviewPassVerdictAt reads the newest pass verdict time", () => {
+    assert.equal(reviewPassVerdictAt([passComment]), Date.parse(oldVerdictAt));
+    assert.equal(reviewPassVerdictAt([{ ...passComment, body: `${REVIEW_MARKER}\n**Review (command-admin):** blocked\nReviewed-SHA: ${HEAD}` }]), null);
+  });
+
+  it("eligible at ≥24h with path veto, checks green, lane ticket ok, no blocker", () => {
+    const r = pathStallEligible({
+      ticket: readyTicket,
+      headSha: HEAD,
+      pathsVeto: true,
+      checksOk: true,
+      liveBlocker: false,
+      nowMs: now,
+      needsHumanInputChildNames: [...NEEDS_HUMAN_INPUT_STATUS_NAMES],
+    });
+    assert.equal(r.eligible, true);
+    const body = pathStallCommentBody({ prNumber: 9, headRef: "cursor/wr-48828-x", url: "https://example/pr/9", ageH: 26, vetoed: ["scripts/ci/x.mjs"] });
+    assert.match(body, new RegExp(PATH_STALL_MARKER));
+  });
+
+  it("no stall without review-pass verdict or under 24h", () => {
+    const fresh = laneTicket({
+      labels: { nodes: [{ name: "repo:mintlify-docs" }, { name: PASS_LABEL }] },
+      comments: { nodes: [{ ...passComment, createdAt: new Date(now - 2 * 60 * 60 * 1000).toISOString() }] },
+    });
+    assert.equal(
+      pathStallEligible({ ticket: fresh, headSha: HEAD, pathsVeto: true, checksOk: true, liveBlocker: false, nowMs: now, needsHumanInputChildNames: [...NEEDS_HUMAN_INPUT_STATUS_NAMES] })
+        .eligible,
+      false,
+    );
+    assert.equal(
+      pathStallEligible({ ticket: laneTicket(), headSha: HEAD, pathsVeto: true, checksOk: true, liveBlocker: false, nowMs: now, needsHumanInputChildNames: [...NEEDS_HUMAN_INPUT_STATUS_NAMES] })
+        .eligible,
+      false,
+    );
+  });
+});
+
+describe("hand-merge check (WR-48828)", () => {
+  const HEAD = "a".repeat(40);
+  const REPO_HAND = "wellsroderick-gif/mintlify-docs";
+  const baseInput = {
+    repo: REPO_HAND,
+    pr: 42,
+    headRef: "cursor/wr-48828-x",
+    title: "feat(WR-48828): path veto hand merge",
+    headSha: HEAD,
+    state: "OPEN",
+    draft: false,
+    baseRef: "main",
+    files: [{ filename: "scripts/ci/help-hand-merge.mjs" }],
+    runs: [{ id: 1, created_at: "2026-11-30T10:00:00Z", status: "completed", conclusion: "success" }],
+    mergeable: true,
+    ticket: laneTicket({
+      labels: { nodes: [{ name: "repo:mintlify-docs" }, { name: PASS_LABEL }] },
+      comments: {
+        nodes: [{ createdAt: "2026-11-28T00:00:00Z", body: `${REVIEW_MARKER}\n**Review (command-admin):** pass\nReviewed-SHA: ${HEAD}` }],
+      },
+    }),
+    blockers: { blockers: [], truncated: false },
+    blockerCtx: { releases: [], mergedKeys: new Set() },
+    needsHumanInputChildNames: [...NEEDS_HUMAN_INPUT_STATUS_NAMES],
+  };
+
+  it("path-vetoed lane PR is ADMIN REQUIRED with one admin-merge line", () => {
+    const r = evaluateHandMergeCheck(baseInput);
+    assert.equal(r.ok, true);
+    assert.equal(r.adminRequired, true);
+    assert.match(r.message ?? "", /ADMIN REQUIRED/);
+    assert.equal(r.adminMergeLine, adminMergeCommandLine({ repo: REPO_HAND, pr: 42, headSha: HEAD }));
+    assert.equal(
+      adminRequiredHandMergeText({ pr: 42, key: "WR-48828", vetoed: ["scripts/ci/help-hand-merge.mjs"], repo: REPO_HAND, headSha: HEAD })
+        .split("\n")
+        .filter((l) => l.trim().startsWith("gh ")).length,
+      1,
+    );
+  });
+
+  it("content-only lane PR is CLEAR", () => {
+    const r = evaluateHandMergeCheck({ ...baseInput, files: [{ filename: "guides/x.mdx" }] });
+    assert.equal(r.adminRequired, false);
   });
 });
 
