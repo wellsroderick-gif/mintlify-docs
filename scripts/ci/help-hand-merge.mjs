@@ -79,7 +79,11 @@ export function evaluateHandMergeCheck(input) {
   const blockers = judgeBlockers(input.blockers, input.blockerCtx);
   if (!blockers.ok) return refuse(blockers.reason);
 
-  const lane = judgeLaneTicket(input.ticket, input.headSha, { needsHumanInputChildNames: input.needsHumanInputChildNames });
+  const lane = judgeLaneTicket(input.ticket, input.headSha, {
+    needsHumanInputChildNames: input.needsHumanInputChildNames,
+    blockers: input.blockers,
+    blockerCtx: input.blockerCtx,
+  });
   if (!lane.ok) return refuse(lane.reason);
 
   const mergeable = judgeMergeable({ mergeable: input.mergeable });
