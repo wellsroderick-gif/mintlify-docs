@@ -453,6 +453,8 @@ describe("comment bodies", () => {
     assert.equal(b.split("\n")[0], HOLD_MARKER);
     assert.match(b, /Live blocker\(s\): WR-1\./);
     assert.match(b, /abc123/);
+    assert.match(b, /help-merge-review-pass/);
+    assert.doesNotMatch(b, /every hour/);
   });
   it("the close comments carry the marker plus the PR number, which is what makes them once-only", () => {
     assert.equal(closedCommentBody({ prNumber: 7, mergeSha: "def", repo: REPO }).split("\n")[0], `${CLOSE_MARKER} #7`);
@@ -509,6 +511,9 @@ describe("the workflows keep PR code and PR text away from the Linear key", () =
     assert.doesNotMatch(trusted, /^\s{2}push:/m);
     assert.match(trusted, /^\s{2}pull_request_target:/m);
     assert.match(trusted, /^\s{2}workflow_run:/m);
+    assert.match(trusted, /^\s{2}repository_dispatch:/m);
+    assert.match(trusted, /help-merge-review-pass/);
+    assert.match(trusted, /help-merge-release-unblock/);
   });
   it("every checkout in the trusted workflow is main, without persisted credentials", () => {
     const checkouts = trusted.split("uses: actions/checkout@").slice(1);

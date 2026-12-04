@@ -6,7 +6,10 @@ name: Auto-merge help PRs
 # two jobs that need it name that environment. PR text reaches the script through env:, never
 # inside a run: line. The content checks are help-pr-checks.yml, which holds no secret.
 #
-#   select  after the Help PR checks finish, hourly, or by hand: is any help PR green? No key.
+#   select  when Help PR checks finish, WR-Games repository_dispatch wakes
+#           (help-merge-review-pass / help-merge-release-unblock), hourly schedule backstop, or
+#           workflow_dispatch: is any help PR green? No key. Primary wake order: checks complete,
+#           then dispatch, then schedule (WR-59882 D3).
 #   sweep   only when select found one: the path veto, the release-proof gate, the merge pinned
 #           to the head, closing the help ticket, then the path-hold stall scan (WR-48828;
 #           scripts/ci/help-merge-gate.mjs).
@@ -20,6 +23,10 @@ on:
   workflow_run:
     workflows: ["Help PR checks"]
     types: [completed]
+  repository_dispatch:
+    types:
+      - help-merge-review-pass
+      - help-merge-release-unblock
   schedule:
     # Hourly, because a PR held for a WR-Games release has no GitHub event to wake it when the
     # release lands.
