@@ -62,6 +62,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { linearRequest } from "./linear-auth.mjs";
 import { manifestFrom, proofFromReleases } from "./release-proof-core.mjs";
 import { titleStrongKeys } from "./ticket-ownership-core.mjs";
 
@@ -528,14 +529,7 @@ async function gh(path, opts = {}) {
 
 /** @param {string} query @param {Record<string, any>} [variables] */
 async function linear(query, variables = {}) {
-  const res = await fetch("https://api.linear.app/graphql", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: process.env.LINEAR_API_KEY ?? "" },
-    body: JSON.stringify({ query, variables }),
-  });
-  const json = await res.json();
-  if (!res.ok || json.errors) throw new Error(`Linear ${res.status}: ${JSON.stringify(json.errors ?? json).slice(0, 300)}`);
-  return json.data;
+  return linearRequest(query, variables, { env: process.env, log });
 }
 
 /**
