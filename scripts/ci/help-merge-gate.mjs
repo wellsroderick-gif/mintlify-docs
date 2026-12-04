@@ -81,12 +81,13 @@ export const PASS_LABEL = "review-pass";
 export const HOLD_LABELS = Object.freeze(["review-blocked", "needs-scope"]);
 export const NEEDS_HUMAN_INPUT_GROUP_NAME = "Needs Human Input";
 export const FLAT_NEEDS_HUMAN_INPUT_LABEL = "needs-human-input";
+export const WAITING_ON_FIX_LABEL = "waiting-on-fix";
 /** Stub in offline tests; production resolves the Linear label group at I/O time. */
 export const NEEDS_HUMAN_INPUT_STATUS_NAMES = Object.freeze([
   "unanswered",
   "action-owed",
   "answered",
-  "waiting-on-fix",
+  WAITING_ON_FIX_LABEL,
 ]);
 export const REVIEW_MARKER = "<!-- wr-ca-review -->";
 export const SMOKE_STATE = "Ready for Smoke Test";
@@ -316,6 +317,31 @@ export function needsHumanInputHoldHits(issueLabelNames, groupChildNames) {
 }
 
 /**
+ * NHI labels that block lane merge. Omits flat `needs-human-input` and `waiting-on-fix` when every
+ * blocker is spent (WR-59877-S1). Fails closed when `waiting-on-fix` is present but blockers are omitted.
+ * @param {string[]} issueLabelNames
+ * @param {string[]} groupChildNames
+ * @param {{ blockers: any[], truncated: boolean } | null | undefined} blockers
+ * @param {{ releases: any[], mergedKeys: Set<string> }} [blockerCtx]
+ * @returns {{ ok: true, holds: string[] } | { ok: false, reason: string }}
+ */
+export function mergeBlockingNhiHolds(issueLabelNames, groupChildNames, blockers, blockerCtx) {
+  let nhiHolds = needsHumanInputHoldHits(issueLabelNames, groupChildNames);
+  if (!issueLabelNames.includes(WAITING_ON_FIX_LABEL)) {
+    return { ok: true, holds: nhiHolds };
+  }
+  if (blockers === undefined) {
+    return { ok: false, reason: "waiting-on-fix hold: blockers not supplied" };
+  }
+  const verdict = judgeBlockers(blockers, blockerCtx ?? { releases: [], mergedKeys: new Set() });
+  if (!verdict.ok) {
+    return { ok: true, holds: nhiHolds };
+  }
+  nhiHolds = nhiHolds.filter((h) => h !== FLAT_NEEDS_HUMAN_INPUT_LABEL && h !== WAITING_ON_FIX_LABEL);
+  return { ok: true, holds: nhiHolds };
+}
+
+/**
  * @param {any} data GraphQL `issueLabels` connection payload
  * @returns {string[]}
  */
@@ -334,7 +360,11 @@ export function parseNeedsHumanInputChildNames(data) {
  * skip this entirely.
  * @param {any} issue Linear issue with state, labels, comments
  * @param {string} headSha
- * @param {{ needsHumanInputChildNames?: string[] | null }} [opts]
+ * @param {{
+ *   needsHumanInputChildNames?: string[] | null,
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
+ * }} [opts]
  */
 export function judgeLaneTicket(issue, headSha, opts = {}) {
   if (!issue) return { ok: false, reason: "ticket unreadable" };
@@ -348,8 +378,9 @@ export function judgeLaneTicket(issue, headSha, opts = {}) {
     return { ok: false, reason: "Needs Human Input label group unreadable" };
   }
   const holds = HOLD_LABELS.filter((h) => names.includes(h));
-  const nhiHolds = needsHumanInputHoldHits(names, groupChildNames);
-  const allHolds = [...holds, ...nhiHolds];
+  const nhiResult = mergeBlockingNhiHolds(names, groupChildNames, opts.blockers, opts.blockerCtx);
+  if (!nhiResult.ok) return nhiResult;
+  const allHolds = [...holds, ...nhiResult.holds];
   if (allHolds.length) return { ok: false, reason: `ticket carries ${allHolds.join(", ")}` };
   if (!names.includes(PASS_LABEL)) return { ok: false, reason: "no review-pass yet" };
   const reviewed = newestReviewedSha(issue?.comments?.nodes ?? []);
@@ -365,7 +396,11 @@ export function judgeLaneTicket(issue, headSha, opts = {}) {
  * @param {string | null | undefined} headRef
  * @param {any} issue
  * @param {string} headSha
- * @param {{ needsHumanInputChildNames?: string[] | null }} [opts]
+ * @param {{
+ *   needsHumanInputChildNames?: string[] | null,
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
+ * }} [opts]
  */
 export function laneSweepTicketGate(headRef, issue, headSha, opts = {}) {
   if (!isLaneBranch(headRef)) return { ok: true, reason: "not a lane branch" };
@@ -383,13 +418,25 @@ export function laneSweepTicketGate(headRef, issue, headSha, opts = {}) {
  *   liveBlocker: boolean,
  *   nowMs: number,
  *   needsHumanInputChildNames?: string[],
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
  * }} args
  */
-export function pathStallEligible({ ticket, headSha, pathsVeto, checksOk, liveBlocker, nowMs, needsHumanInputChildNames = [] }) {
+export function pathStallEligible({
+  ticket,
+  headSha,
+  pathsVeto,
+  checksOk,
+  liveBlocker,
+  nowMs,
+  needsHumanInputChildNames = [],
+  blockers,
+  blockerCtx,
+}) {
   if (!pathsVeto) return { eligible: false, reason: "no path veto" };
   if (!checksOk) return { eligible: false, reason: "Help PR checks not green" };
   if (liveBlocker) return { eligible: false, reason: "live blocker" };
-  const lane = judgeLaneTicket(ticket, headSha, { needsHumanInputChildNames });
+  const lane = judgeLaneTicket(ticket, headSha, { needsHumanInputChildNames, blockers, blockerCtx });
   if (!lane.ok) return { eligible: false, reason: `ticket: ${lane.reason}` };
   const reviewedAt = reviewPassVerdictAt(ticket?.comments?.nodes ?? []);
   if (reviewedAt === null) return { eligible: false, reason: "no review-pass verdict timestamp" };
@@ -804,13 +851,18 @@ async function sweep() {
       continue;
     }
     const key = ticketKeyOf({ headRef: pr.head.ref, title: pr.title });
+    /** @type {{ blockers: any[], truncated: boolean } | null} */
+    let blockersRead = null;
+    /** @type {{ releases: any[], mergedKeys: Set<string> } | null} */
+    let blockerCtx = null;
     if (key) {
       let verdict;
       try {
-        const blockers = await readBlockers(key);
-        const needsRelease = blockers.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
-        if (blockers.blockers.length && !merged) merged = await mergedKeys();
-        verdict = judgeBlockers(blockers, { releases: await readReleases(needsRelease), mergedKeys: merged ?? new Set() });
+        blockersRead = await readBlockers(key);
+        const needsRelease = blockersRead.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
+        if (blockersRead.blockers.length && !merged) merged = await mergedKeys();
+        blockerCtx = { releases: await readReleases(needsRelease), mergedKeys: merged ?? new Set() };
+        verdict = judgeBlockers(blockersRead, blockerCtx);
       } catch (e) {
         verdict = { ok: false, reason: `its blockers or releases could not be read (${errText(e)})` };
       }
@@ -835,7 +887,11 @@ async function sweep() {
         await hold(pr, `${key} could not be read (${errText(e)})`);
         continue;
       }
-      const lane = laneSweepTicketGate(pr.head.ref, ticket, pr.head.sha, { needsHumanInputChildNames });
+      const lane = laneSweepTicketGate(pr.head.ref, ticket, pr.head.sha, {
+        needsHumanInputChildNames,
+        blockers: blockersRead,
+        blockerCtx: blockerCtx ?? undefined,
+      });
       if (!lane.ok) {
         await hold(pr, `${key}: ${lane.reason}`);
         continue;
@@ -908,11 +964,16 @@ async function stall() {
     if (paths.ok) continue;
     const vetoed = vetoedPaths(files);
     let liveBlocker = true;
+    /** @type {{ blockers: any[], truncated: boolean } | null} */
+    let blockersRead = null;
+    /** @type {{ releases: any[], mergedKeys: Set<string> } | null} */
+    let blockerCtx = null;
     try {
-      const blockers = await readBlockers(key);
-      const needsRelease = blockers.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
-      if (blockers.blockers.length && !merged) merged = await mergedKeys();
-      liveBlocker = !judgeBlockers(blockers, { releases: await readReleases(needsRelease), mergedKeys: merged ?? new Set() }).ok;
+      blockersRead = await readBlockers(key);
+      const needsRelease = blockersRead.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
+      if (blockersRead.blockers.length && !merged) merged = await mergedKeys();
+      blockerCtx = { releases: await readReleases(needsRelease), mergedKeys: merged ?? new Set() };
+      liveBlocker = !judgeBlockers(blockersRead, blockerCtx).ok;
     } catch (e) {
       log(`  stall #${pr.number} ${key}: blockers unreadable (${errText(e)}), skip`);
       continue;
@@ -932,6 +993,8 @@ async function stall() {
       liveBlocker,
       nowMs: Date.now(),
       needsHumanInputChildNames,
+      blockers: blockersRead,
+      blockerCtx: blockerCtx ?? undefined,
     });
     if (!elig.eligible) {
       log(`  stall #${pr.number} ${key}: not yet (${elig.reason})`);
