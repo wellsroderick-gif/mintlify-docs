@@ -3,8 +3,9 @@
  * Help-PR merge gate (WR-9862): the release-proof gate, the merge, and closing the help ticket.
  *
  * Runs ONLY from .github/workflows/auto-merge-help-prs.yml. That workflow is trusted: it starts
- * from `workflow_run`, `schedule`, `workflow_dispatch` and `pull_request_target`, all of which run
- * the definition on `main`. It checks out `main`, never a PR's head, and it is the only place the
+ * from `workflow_run`, `repository_dispatch`, `schedule`, `workflow_dispatch` and
+ * `pull_request_target`, all of which run the definition on `main`. It checks out `main`, never a
+ * PR's head, and it is the only place the
  * Linear key (Environment `linear-robot`, main only) can be read. The six content checks run in
  * help-pr-checks.yml, on the PR's code, with no secrets.
  *
@@ -504,7 +505,7 @@ export function holdCommentBody({ reason, headSha, at }) {
     HOLD_MARKER,
     `**Help merge gate: holding.** ${reason[0].toUpperCase()}${reason.slice(1)}.`,
     "",
-    `Head \`${headSha}\`, checked ${at}. The gate looks again when the checks finish and every hour; this comment is rewritten in place when the reason changes.`,
+    `Head \`${headSha}\`, checked ${at}. The gate looks again after Help PR checks finish, when WR-Games sends a help-merge wake (help-merge-review-pass or help-merge-release-unblock), or on the hourly schedule backstop; this comment is rewritten in place when the reason changes.`,
   ].join("\n");
 }
 
@@ -710,7 +711,7 @@ async function hold(pr, reason) {
   const comments = await gh(`repos/${REPO}/issues/${pr.number}/comments?per_page=100`);
   const mine = comments.find((/** @type {any} */ c) => String(c.body ?? "").includes(HOLD_MARKER));
   if (mine) {
-    // Rewrite only when the reason or the head changed, so the hourly sweep does not churn the PR.
+    // Rewrite only when the reason or the head changed, so repeated wakes without a new hold reason do not churn the PR.
     if (String(mine.body).split("\n").slice(0, 2).join("\n") === body.split("\n").slice(0, 2).join("\n") && String(mine.body).includes(pr.head.sha)) return;
     await gh(`repos/${REPO}/issues/comments/${mine.id}`, { method: "PATCH", body: { body } });
   } else {
