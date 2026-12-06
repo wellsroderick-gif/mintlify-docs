@@ -237,7 +237,8 @@ export function judgeMergeable(pr) {
 
 /**
  * Is ONE blocker spent? By its own repo's release rule, never by state alone.
- *   - no `repo:*` label (WR-Games): only a verified WR-Games release proves it;
+ *   - no `repo:*` label (WR-Games): a verified WR-Games release proves it, or Done with `auto-merged`
+ *     (develop-shipped while `verify-blocked` blocks release proof);
  *   - `repo:mintlify-docs`: Done AND a merged PR here that names it -- `main` is the live site, so
  *     that merge was its release;
  *   - any other `repo:*` label, or anything unreadable: NOT spent.
@@ -251,7 +252,13 @@ export function blockerSpent(blocker, ctx) {
   const repo = (blocker.labels ?? []).filter((n) => String(n).trim().toLowerCase().startsWith("repo:"));
   if (repo.length === 0) {
     const p = proofFromReleases(key, ctx.releases);
-    return { spent: p.proven, reason: p.proven ? `${key}: shipped in ${p.release}` : `${key}: not in a verified WR-Games release yet (${p.reason})` };
+    if (p.proven) {
+      return { spent: true, reason: `${key}: shipped in ${p.release}` };
+    }
+    if (blocker.stateType === "completed" && (blocker.labels ?? []).includes("auto-merged")) {
+      return { spent: true, reason: `${key}: develop-shipped (auto-merged label)` };
+    }
+    return { spent: false, reason: `${key}: not in a verified WR-Games release yet (${p.reason})` };
   }
   if (repo.length === 1 && repo[0] === REPO_LABEL) {
     const ok = blocker.stateType === "completed" && ctx.mergedKeys.has(key);
