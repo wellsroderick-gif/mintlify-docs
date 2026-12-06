@@ -18,6 +18,11 @@
   "contextual": {
     "options": ["copy", "view", "assistant"]
   },
+  "integrations": {
+    "posthog": {
+      "apiKey": "phc_N0g7pddtaIB5V0042It3jxggHAL3D5T8qwZbY6kbLLl"
+    }
+  },
   "navigation": {
     "tabs": [
       {
