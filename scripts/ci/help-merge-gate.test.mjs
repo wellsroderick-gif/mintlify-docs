@@ -242,6 +242,18 @@ describe("blockers — spent by release proof, never by state", () => {
   it("a WR-Games blocker that is Done but in no verified release is NOT spent", () => {
     assert.equal(blockerSpent({ identifier: "WR-5000", stateType: "completed", labels: [] }, ctx).spent, false);
   });
+  it("a Done WR-Games blocker with auto-merged is spent as develop-shipped without release proof", () => {
+    const emptyCtx = { releases: [], mergedKeys: new Set() };
+    const spent = blockerSpent(
+      { identifier: "WR-48829", stateType: "completed", labels: ["verify-blocked", "auto-merged"] },
+      emptyCtx,
+    );
+    assert.equal(spent.spent, true);
+    assert.match(spent.reason, /develop-shipped.*auto-merged/i);
+    const notSpent = blockerSpent({ identifier: "WR-48829", stateType: "completed", labels: ["verify-blocked"] }, emptyCtx);
+    assert.equal(notSpent.spent, false);
+    assert.match(notSpent.reason, /not in a verified WR-Games release/);
+  });
   it("a CANCELED WR-Games blocker is NOT spent", () => {
     assert.equal(blockerSpent({ identifier: "WR-5000", stateType: "canceled", labels: [] }, ctx).spent, false);
   });
