@@ -219,11 +219,18 @@ describe("Help PR checks on the head", () => {
 });
 
 describe("mergeability", () => {
-  it("only GitHub's true passes", () => {
+  it("REST booleans and gh CLI mergeable enums (WR-68160)", () => {
     assert.equal(judgeMergeable({ mergeable: true }).ok, true);
     assert.equal(judgeMergeable({ mergeable: false }).ok, false);
+    assert.equal(judgeMergeable({ mergeable: "MERGEABLE" }).ok, true);
+    assert.equal(judgeMergeable({ mergeable: "CONFLICTING" }).ok, false);
+    assert.equal(judgeMergeable({ mergeable: "UNKNOWN" }).ok, false);
     assert.equal(judgeMergeable({ mergeable: null }).ok, false);
     assert.equal(judgeMergeable(null).ok, false);
+  });
+  it("mergeable_state dirty is not clean", () => {
+    assert.equal(judgeMergeable({ mergeable: null, mergeable_state: "dirty" }).ok, false);
+    assert.match(judgeMergeable({ mergeable: null, mergeable_state: "dirty" }).reason, /does not merge cleanly/);
   });
 });
 
@@ -486,6 +493,13 @@ describe("hand-merge check (WR-48828)", () => {
     needsHumanInputChildNames: [...NEEDS_HUMAN_INPUT_STATUS_NAMES],
   };
 
+  it("path-vetoed lane PR with gh CLI MERGEABLE string is ADMIN REQUIRED (WR-68160-SMK-1)", () => {
+    const r = evaluateHandMergeCheck({ ...baseInput, mergeable: "MERGEABLE" });
+    assert.equal(r.ok, true);
+    assert.equal(r.adminRequired, true);
+    assert.equal(r.refusals.length, 0);
+  });
+
   it("path-vetoed lane PR is ADMIN REQUIRED with one admin-merge line", () => {
     const r = evaluateHandMergeCheck(baseInput);
     assert.equal(r.ok, true);
@@ -621,7 +635,7 @@ describe("the workflows keep PR code and PR text away from the Linear key", () =
   });
   it("the trusted workflow starts only from events that run main's definition", () => {
     assert.doesNotMatch(trusted, /^\s{2}pull_request:/m);
-    assert.doesNotMatch(trusted, /^\s{2}push:/m);
+    assert.match(trusted, /^\s{2}push:\s*$/m);
     assert.match(trusted, /^\s{2}pull_request_target:/m);
     assert.match(trusted, /^\s{2}workflow_run:/m);
     assert.match(trusted, /^\s{2}repository_dispatch:/m);
@@ -637,9 +651,25 @@ describe("the workflows keep PR code and PR text away from the Linear key", () =
     }
     assert.doesNotMatch(trusted, /^\s*ref:.*(head|workflow_run|github\.sha)/m);
   });
-  it("the close job runs only for a merged PR, and the checks workflow holds no secret", () => {
+  it("the close job runs for merged pull_request_target or push to main, and checks hold no secret", () => {
     assert.match(trusted, /github\.event\.pull_request\.merged == true/);
+    assert.match(trusted, /github\.event_name == 'push'/);
+    assert.match(trusted, /help-merge-gate\.mjs close-push/);
     assert.doesNotMatch(checks, /secrets\./);
     assert.doesNotMatch(checks, /environment:/);
+  });
+});
+
+describe("sweep close backstop decision (WR-68160-SMK-2)", () => {
+  const laneIssue = (/** @type {any} */ over) => ({
+    state: { type: "started", name: "In Progress" },
+    labels: { nodes: [{ name: "repo:mintlify-docs" }, { name: PASS_LABEL }] },
+    project: null,
+    ...over,
+  });
+
+  it("a merged lane PR with an open help ticket should be closed on backstop", () => {
+    assert.equal(closeDecision(laneIssue({}), "cursor/wr-68160-x"), "smoke");
+    assert.equal(closeDecision(laneIssue({ state: { type: "completed", name: "Done" } }), "cursor/wr-68160-x"), "skip");
   });
 });
