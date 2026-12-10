@@ -3,8 +3,9 @@
  * Help-PR merge gate (WR-9862): the release-proof gate, the merge, and closing the help ticket.
  *
  * Runs ONLY from .github/workflows/auto-merge-help-prs.yml. That workflow is trusted: it starts
- * from `workflow_run`, `schedule`, `workflow_dispatch` and `pull_request_target`, all of which run
- * the definition on `main`. It checks out `main`, never a PR's head, and it is the only place the
+ * from `workflow_run`, `repository_dispatch`, `schedule`, `workflow_dispatch` and
+ * `pull_request_target`, all of which run the definition on `main`. It checks out `main`, never a
+ * PR's head, and it is the only place the
  * Linear key (Environment `linear-robot`, main only) can be read. The six content checks run in
  * help-pr-checks.yml, on the PR's code, with no secrets.
  *
@@ -81,12 +82,13 @@ export const PASS_LABEL = "review-pass";
 export const HOLD_LABELS = Object.freeze(["review-blocked", "needs-scope"]);
 export const NEEDS_HUMAN_INPUT_GROUP_NAME = "Needs Human Input";
 export const FLAT_NEEDS_HUMAN_INPUT_LABEL = "needs-human-input";
+export const WAITING_ON_FIX_LABEL = "waiting-on-fix";
 /** Stub in offline tests; production resolves the Linear label group at I/O time. */
 export const NEEDS_HUMAN_INPUT_STATUS_NAMES = Object.freeze([
   "unanswered",
   "action-owed",
   "answered",
-  "waiting-on-fix",
+  WAITING_ON_FIX_LABEL,
 ]);
 export const REVIEW_MARKER = "<!-- wr-ca-review -->";
 export const SMOKE_STATE = "Ready for Smoke Test";
@@ -235,7 +237,8 @@ export function judgeMergeable(pr) {
 
 /**
  * Is ONE blocker spent? By its own repo's release rule, never by state alone.
- *   - no `repo:*` label (WR-Games): only a verified WR-Games release proves it;
+ *   - no `repo:*` label (WR-Games): a verified WR-Games release proves it, or Done with `auto-merged`
+ *     (develop-shipped while `verify-blocked` blocks release proof);
  *   - `repo:mintlify-docs`: Done AND a merged PR here that names it -- `main` is the live site, so
  *     that merge was its release;
  *   - any other `repo:*` label, or anything unreadable: NOT spent.
@@ -249,7 +252,13 @@ export function blockerSpent(blocker, ctx) {
   const repo = (blocker.labels ?? []).filter((n) => String(n).trim().toLowerCase().startsWith("repo:"));
   if (repo.length === 0) {
     const p = proofFromReleases(key, ctx.releases, ctx.parents ?? {});
-    return { spent: p.proven, reason: p.proven ? `${key}: shipped in ${p.release}` : `${key}: not in a verified WR-Games release yet (${p.reason})` };
+    if (p.proven) {
+      return { spent: true, reason: `${key}: shipped in ${p.release}` };
+    }
+    if (blocker.stateType === "completed" && (blocker.labels ?? []).includes("auto-merged")) {
+      return { spent: true, reason: `${key}: develop-shipped (auto-merged label)` };
+    }
+    return { spent: false, reason: `${key}: not in a verified WR-Games release yet (${p.reason})` };
   }
   if (repo.length === 1 && repo[0] === REPO_LABEL) {
     const ok = blocker.stateType === "completed" && ctx.mergedKeys.has(key);
@@ -316,6 +325,31 @@ export function needsHumanInputHoldHits(issueLabelNames, groupChildNames) {
 }
 
 /**
+ * NHI labels that block lane merge. Omits flat `needs-human-input` and `waiting-on-fix` when every
+ * blocker is spent (WR-59877-S1). Fails closed when `waiting-on-fix` is present but blockers are omitted.
+ * @param {string[]} issueLabelNames
+ * @param {string[]} groupChildNames
+ * @param {{ blockers: any[], truncated: boolean } | null | undefined} blockers
+ * @param {{ releases: any[], mergedKeys: Set<string> }} [blockerCtx]
+ * @returns {{ ok: true, holds: string[] } | { ok: false, reason: string }}
+ */
+export function mergeBlockingNhiHolds(issueLabelNames, groupChildNames, blockers, blockerCtx) {
+  let nhiHolds = needsHumanInputHoldHits(issueLabelNames, groupChildNames);
+  if (!issueLabelNames.includes(WAITING_ON_FIX_LABEL)) {
+    return { ok: true, holds: nhiHolds };
+  }
+  if (blockers === undefined) {
+    return { ok: false, reason: "waiting-on-fix hold: blockers not supplied" };
+  }
+  const verdict = judgeBlockers(blockers, blockerCtx ?? { releases: [], mergedKeys: new Set() });
+  if (!verdict.ok) {
+    return { ok: true, holds: nhiHolds };
+  }
+  nhiHolds = nhiHolds.filter((h) => h !== FLAT_NEEDS_HUMAN_INPUT_LABEL && h !== WAITING_ON_FIX_LABEL);
+  return { ok: true, holds: nhiHolds };
+}
+
+/**
  * @param {any} data GraphQL `issueLabels` connection payload
  * @returns {string[]}
  */
@@ -334,7 +368,11 @@ export function parseNeedsHumanInputChildNames(data) {
  * skip this entirely.
  * @param {any} issue Linear issue with state, labels, comments
  * @param {string} headSha
- * @param {{ needsHumanInputChildNames?: string[] | null }} [opts]
+ * @param {{
+ *   needsHumanInputChildNames?: string[] | null,
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
+ * }} [opts]
  */
 export function judgeLaneTicket(issue, headSha, opts = {}) {
   if (!issue) return { ok: false, reason: "ticket unreadable" };
@@ -348,8 +386,9 @@ export function judgeLaneTicket(issue, headSha, opts = {}) {
     return { ok: false, reason: "Needs Human Input label group unreadable" };
   }
   const holds = HOLD_LABELS.filter((h) => names.includes(h));
-  const nhiHolds = needsHumanInputHoldHits(names, groupChildNames);
-  const allHolds = [...holds, ...nhiHolds];
+  const nhiResult = mergeBlockingNhiHolds(names, groupChildNames, opts.blockers, opts.blockerCtx);
+  if (!nhiResult.ok) return nhiResult;
+  const allHolds = [...holds, ...nhiResult.holds];
   if (allHolds.length) return { ok: false, reason: `ticket carries ${allHolds.join(", ")}` };
   if (!names.includes(PASS_LABEL)) return { ok: false, reason: "no review-pass yet" };
   const reviewed = newestReviewedSha(issue?.comments?.nodes ?? []);
@@ -365,7 +404,11 @@ export function judgeLaneTicket(issue, headSha, opts = {}) {
  * @param {string | null | undefined} headRef
  * @param {any} issue
  * @param {string} headSha
- * @param {{ needsHumanInputChildNames?: string[] | null }} [opts]
+ * @param {{
+ *   needsHumanInputChildNames?: string[] | null,
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
+ * }} [opts]
  */
 export function laneSweepTicketGate(headRef, issue, headSha, opts = {}) {
   if (!isLaneBranch(headRef)) return { ok: true, reason: "not a lane branch" };
@@ -383,13 +426,25 @@ export function laneSweepTicketGate(headRef, issue, headSha, opts = {}) {
  *   liveBlocker: boolean,
  *   nowMs: number,
  *   needsHumanInputChildNames?: string[],
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
  * }} args
  */
-export function pathStallEligible({ ticket, headSha, pathsVeto, checksOk, liveBlocker, nowMs, needsHumanInputChildNames = [] }) {
+export function pathStallEligible({
+  ticket,
+  headSha,
+  pathsVeto,
+  checksOk,
+  liveBlocker,
+  nowMs,
+  needsHumanInputChildNames = [],
+  blockers,
+  blockerCtx,
+}) {
   if (!pathsVeto) return { eligible: false, reason: "no path veto" };
   if (!checksOk) return { eligible: false, reason: "Help PR checks not green" };
   if (liveBlocker) return { eligible: false, reason: "live blocker" };
-  const lane = judgeLaneTicket(ticket, headSha, { needsHumanInputChildNames });
+  const lane = judgeLaneTicket(ticket, headSha, { needsHumanInputChildNames, blockers, blockerCtx });
   if (!lane.ok) return { eligible: false, reason: `ticket: ${lane.reason}` };
   const reviewedAt = reviewPassVerdictAt(ticket?.comments?.nodes ?? []);
   if (reviewedAt === null) return { eligible: false, reason: "no review-pass verdict timestamp" };
@@ -457,7 +512,7 @@ export function holdCommentBody({ reason, headSha, at }) {
     HOLD_MARKER,
     `**Help merge gate: holding.** ${reason[0].toUpperCase()}${reason.slice(1)}.`,
     "",
-    `Head \`${headSha}\`, checked ${at}. The gate looks again when the checks finish and every hour; this comment is rewritten in place when the reason changes.`,
+    `Head \`${headSha}\`, checked ${at}. The gate looks again after Help PR checks finish, when WR-Games sends a help-merge wake (help-merge-review-pass or help-merge-release-unblock), or on the hourly schedule backstop; this comment is rewritten in place when the reason changes.`,
   ].join("\n");
 }
 
@@ -710,7 +765,7 @@ async function hold(pr, reason) {
   const comments = await gh(`repos/${REPO}/issues/${pr.number}/comments?per_page=100`);
   const mine = comments.find((/** @type {any} */ c) => String(c.body ?? "").includes(HOLD_MARKER));
   if (mine) {
-    // Rewrite only when the reason or the head changed, so the hourly sweep does not churn the PR.
+    // Rewrite only when the reason or the head changed, so repeated wakes without a new hold reason do not churn the PR.
     if (String(mine.body).split("\n").slice(0, 2).join("\n") === body.split("\n").slice(0, 2).join("\n") && String(mine.body).includes(pr.head.sha)) return;
     await gh(`repos/${REPO}/issues/comments/${mine.id}`, { method: "PATCH", body: { body } });
   } else {
@@ -851,14 +906,18 @@ async function sweep() {
       continue;
     }
     const key = ticketKeyOf({ headRef: pr.head.ref, title: pr.title });
+    /** @type {{ blockers: any[], truncated: boolean } | null} */
+    let blockersRead = null;
+    /** @type {{ releases: any[], mergedKeys: Set<string> } | null} */
+    let blockerCtx = null;
     if (key) {
       let verdict;
       try {
-        const blockers = await readBlockers(key);
-        const needsRelease = blockers.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
-        if (blockers.blockers.length && !merged) merged = await mergedKeys();
-        const ctx = await buildBlockerCtx(needsRelease, merged ?? new Set());
-        verdict = judgeBlockers(blockers, ctx);
+        blockersRead = await readBlockers(key);
+        const needsRelease = blockersRead.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
+        if (blockersRead.blockers.length && !merged) merged = await mergedKeys();
+        blockerCtx = await buildBlockerCtx(needsRelease, merged ?? new Set());
+        verdict = judgeBlockers(blockersRead, blockerCtx);
       } catch (e) {
         verdict = { ok: false, reason: `its blockers or releases could not be read (${errText(e)})` };
       }
@@ -883,7 +942,11 @@ async function sweep() {
         await hold(pr, `${key} could not be read (${errText(e)})`);
         continue;
       }
-      const lane = laneSweepTicketGate(pr.head.ref, ticket, pr.head.sha, { needsHumanInputChildNames });
+      const lane = laneSweepTicketGate(pr.head.ref, ticket, pr.head.sha, {
+        needsHumanInputChildNames,
+        blockers: blockersRead,
+        blockerCtx: blockerCtx ?? undefined,
+      });
       if (!lane.ok) {
         await hold(pr, `${key}: ${lane.reason}`);
         continue;
@@ -956,12 +1019,16 @@ async function stall() {
     if (paths.ok) continue;
     const vetoed = vetoedPaths(files);
     let liveBlocker = true;
+    /** @type {{ blockers: any[], truncated: boolean } | null} */
+    let blockersRead = null;
+    /** @type {{ releases: any[], mergedKeys: Set<string> } | null} */
+    let blockerCtx = null;
     try {
-      const blockers = await readBlockers(key);
-      const needsRelease = blockers.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
-      if (blockers.blockers.length && !merged) merged = await mergedKeys();
-      const ctx = await buildBlockerCtx(needsRelease, merged ?? new Set());
-      liveBlocker = !judgeBlockers(blockers, ctx).ok;
+      blockersRead = await readBlockers(key);
+      const needsRelease = blockersRead.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
+      if (blockersRead.blockers.length && !merged) merged = await mergedKeys();
+      blockerCtx = await buildBlockerCtx(needsRelease, merged ?? new Set());
+      liveBlocker = !judgeBlockers(blockersRead, blockerCtx).ok;
     } catch (e) {
       log(`  stall #${pr.number} ${key}: blockers unreadable (${errText(e)}), skip`);
       continue;
@@ -981,6 +1048,8 @@ async function stall() {
       liveBlocker,
       nowMs: Date.now(),
       needsHumanInputChildNames,
+      blockers: blockersRead,
+      blockerCtx: blockerCtx ?? undefined,
     });
     if (!elig.eligible) {
       log(`  stall #${pr.number} ${key}: not yet (${elig.reason})`);

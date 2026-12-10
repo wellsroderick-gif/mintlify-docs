@@ -90,13 +90,15 @@ Roll Call is open from the moment it starts until the event begins. While it's o
 
 ## When an Event Is Rescheduled
 
-If a host moves an event by **24 hours or more**, earlier or later, Roll Call starts over:
+If a host moves an event's start by **4 hours or more**, earlier or later, Roll Call starts over:
 
-- **Every earlier confirmation is cleared,** and everyone is asked again for the new date.
-- **Hosts listed on the event are confirmed automatically** for the new date.
+- **Every earlier confirmation is cleared,** and everyone is asked again for the new time.
+- **Hosts listed on the event are confirmed automatically** for the new time.
 - **A fresh Roll Call opens** about 4 hours before the new start.
 
-Moves of **less than 24 hours** change nothing. Moving a start from 7:00 to 7:30 keeps every confirmation and sends no new prompt.
+Moves of **less than 4 hours** change nothing. Moving a start from 7:00 to 7:30 keeps every confirmation and sends no new prompt.
+
+If the start moves by **24 hours or more**, everyone who's Going or on the waitlist also gets an email and a notification with the new time.
 
 <Note>
   If the move puts the new start less than 4 hours away, the fresh prompt goes out on the next scheduled pass rather than the moment the host saves. Give it a few minutes.
