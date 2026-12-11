@@ -97,6 +97,7 @@ export const PATH_STALL_MARKER = "<!-- wr-help-path-stall -->";
 export const STALL_ALARM_HOURS = 24;
 const VERDICT_PASS_RE = /^\*\*Review \(command-admin\):\*\*\s*pass\s*$/im;
 const REVIEWED_SHA_RE = /^Reviewed-SHA:\s*([0-9a-f]{40})\s*$/im;
+const FULL_SHA = /^[0-9a-f]{40}$/i;
 
 // ---- pure decisions -----------------------------------------------------------------------------
 
@@ -226,12 +227,21 @@ export function judgeChecks(runs) {
 }
 
 /**
- * GitHub's own verdict. `null` means it has not computed one yet, which holds too.
- * @param {any} pr GitHub REST single-PR object
+ * GitHub mergeability: REST `mergeable` booleans, `mergeable_state: dirty`, and `gh pr view --json
+ * mergeable` string enums (MERGEABLE / CONFLICTING / UNKNOWN). Unknown holds (WR-68160).
+ * @param {any} pr GitHub REST or CLI PR fields
  */
 export function judgeMergeable(pr) {
-  if (pr?.mergeable === true) return { ok: true, reason: "mergeable" };
-  if (pr?.mergeable === false) return { ok: false, reason: "it does not merge cleanly into main" };
+  const state = String(pr?.mergeable_state ?? "").toLowerCase();
+  if (state === "dirty") return { ok: false, reason: "it does not merge cleanly into main" };
+  const raw = pr?.mergeable;
+  if (raw === true) return { ok: true, reason: "mergeable" };
+  if (raw === false) return { ok: false, reason: "it does not merge cleanly into main" };
+  if (typeof raw === "string") {
+    const s = raw.toUpperCase();
+    if (s === "MERGEABLE") return { ok: true, reason: "mergeable" };
+    if (s === "CONFLICTING") return { ok: false, reason: "it does not merge cleanly into main" };
+  }
   return { ok: false, reason: "GitHub has not worked out whether it merges cleanly yet" };
 }
 
@@ -949,6 +959,85 @@ async function sweep() {
     }
   }
   await stall();
+  await sweepCloseBackstop();
+}
+
+/** Recently merged lane PRs whose ticket close was missed (hand merge, blocked `pull_request_target`, etc.). */
+const SWEEP_CLOSE_BACKSTOP_DAYS = 14;
+
+async function sweepCloseBackstop() {
+  const cutoff = Date.now() - SWEEP_CLOSE_BACKSTOP_DAYS * 24 * 60 * 60 * 1000;
+  log(`help-merge-gate: sweep close backstop (lane PRs merged since ${new Date(cutoff).toISOString()})`);
+  for (let page = 1; page <= 5; page++) {
+    const prs = await gh(`repos/${REPO}/pulls?state=closed&base=main&per_page=100&page=${page}&sort=updated&direction=desc`);
+    let sawOlder = false;
+    for (const p of prs) {
+      if (!p.merged_at) continue;
+      if (Date.parse(p.merged_at) < cutoff) {
+        sawOlder = true;
+        continue;
+      }
+      if (!isLaneBranch(p.head?.ref)) continue;
+      const key = ticketKeyOf({ headRef: p.head.ref, title: p.title });
+      if (!key) continue;
+      let ticket;
+      try {
+        ticket = await readTicket(key);
+      } catch (e) {
+        console.error(`help-merge-gate backstop: ${key} unreadable (${errText(e)})`);
+        process.exitCode = 1;
+        continue;
+      }
+      const decision = closeDecision(ticket, p.head.ref);
+      if (decision === "none" || decision === "skip") continue;
+      log(`  backstop #${p.number} ${key}: ticket still open (${ticket?.state?.name ?? "?"}) -> close`);
+      try {
+        await closeTicket({
+          prNumber: p.number,
+          headRef: p.head.ref,
+          title: p.title,
+          mergeSha: p.merge_commit_sha ?? "",
+        });
+      } catch (e) {
+        console.error(`help-merge-gate backstop: #${p.number} ${key} FAILED: ${errText(e)}`);
+        process.exitCode = 1;
+      }
+    }
+    if (prs.length < 100 || sawOlder) return;
+  }
+}
+
+/** `push` to main: close ticket(s) for PR(s) associated with the merge commit (WR-68160). */
+async function closePush() {
+  const sha = String(process.env.PUSH_SHA ?? process.env.GITHUB_SHA ?? "");
+  if (!FULL_SHA.test(sha)) {
+    console.error("help-merge-gate close-push: missing merge commit SHA");
+    process.exitCode = 1;
+    return;
+  }
+  const res = await fetch(`https://api.github.com/repos/${REPO}/commits/${sha}/pulls`, {
+    headers: {
+      Authorization: `Bearer ${process.env.GH_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+  });
+  const text = await res.text();
+  const pulls = text ? JSON.parse(text) : [];
+  if (!res.ok) throw new Error(`GitHub GET commits/${sha}/pulls -> ${res.status}: ${JSON.parse(text)?.message ?? text.slice(0, 200)}`);
+  if (!Array.isArray(pulls) || pulls.length === 0) {
+    log(`close-push: no PR linked to ${sha.slice(0, 8)}, nothing to close`);
+    return;
+  }
+  for (const p of pulls) {
+    if (!p.merged_at) continue;
+    await closeTicket({
+      prNumber: p.number,
+      headRef: p.head?.ref ?? "",
+      title: p.title ?? "",
+      mergeSha: p.merge_commit_sha ?? sha,
+    });
+  }
 }
 
 /** Path-hold stall scan for lane PRs (WR-48828). */
@@ -1061,12 +1150,13 @@ const MODES = {
         mergeSha: String(process.env.PR_MERGE_SHA ?? ""),
       }),
   },
+  "close-push": { needs: ["GH_TOKEN", "LINEAR_API_KEY"], run: closePush },
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mode = MODES[process.argv[2] ?? ""];
   if (!mode) {
-    console.error("usage: help-merge-gate.mjs select | sweep | stall | close");
+    console.error("usage: help-merge-gate.mjs select | sweep | stall | close | close-push");
     process.exitCode = 1;
   } else {
     // Names only, never values.
