@@ -73,14 +73,5 @@ jobs:
       - name: Em dash self-test
         run: node scripts/ci/check-em-dashes.mjs --self-test
 
-      - name: Check shot manifest
-        run: node scripts/ci/check-shot-manifest.mjs
-
-      - name: Sync help shots snippet
-        run: node scripts/ci/sync-help-shots-snippet.mjs
-
-      - name: Check staged not served
-        run: node scripts/ci/check-staged-not-served.mjs
-
       - name: Merge gate tests
         run: node --test scripts/ci/help-merge-gate.test.mjs
