@@ -659,7 +659,7 @@ describe("the workflows keep PR code and PR text away from the Linear key", () =
   it("the trusted workflow starts only from events that run main's definition", () => {
     assert.doesNotMatch(trusted, /^\s{2}pull_request:/m);
     assert.match(trusted, /^\s{2}push:\s*$/m);
-    assert.match(trusted, /^\s{2}pull_request_target:/m);
+    assert.doesNotMatch(trusted, /^\s{2}pull_request_target:/m);
     assert.match(trusted, /^\s{2}workflow_run:/m);
     assert.match(trusted, /^\s{2}repository_dispatch:/m);
     assert.match(trusted, /help-merge-review-pass/);
@@ -674,8 +674,7 @@ describe("the workflows keep PR code and PR text away from the Linear key", () =
     }
     assert.doesNotMatch(trusted, /^\s*ref:.*(head|workflow_run|github\.sha)/m);
   });
-  it("the close job runs for merged pull_request_target or push to main, and checks hold no secret", () => {
-    assert.match(trusted, /github\.event\.pull_request\.merged == true/);
+  it("the close job runs on push to main, and checks hold no secret", () => {
     assert.match(trusted, /github\.event_name == 'push'/);
     assert.match(trusted, /help-merge-gate\.mjs close-push/);
     assert.doesNotMatch(checks, /secrets\./);
