@@ -29,7 +29,7 @@ import {
   loadNeedsHumanInputChildNames,
   mergedKeys,
   readBlockers,
-  readReleases,
+  buildBlockerCtx,
   readTicket,
   ticketKeyOf,
   vetoedPaths,
@@ -193,7 +193,7 @@ if (args && "error" in args) {
           .filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:")))
           .map((b) => b.identifier);
         const merged = blockers.blockers.length ? await mergedKeys() : new Set();
-        const blockerCtx = { releases: await readReleases(needsRelease), mergedKeys: merged };
+        const blockerCtx = await buildBlockerCtx(needsRelease, merged);
 
         const r = evaluateHandMergeCheck({
           repo,
