@@ -16,7 +16,7 @@ name: Auto-merge help PRs
 #   close   on every `push` to main: close tickets for PRs merged in that push via close-push
 #           (commits/{sha}/pulls). GitHub's default public-repo policy blocks PRT on public repos
 #           (startup_failure), so that trigger was removed (WR-70174). The sweep's own merges start no
-#           (GITHUB_TOKEN), so the sweep closes those itself; push close is idempotent.
+#           workflow (GITHUB_TOKEN), so the sweep closes those itself; push close is idempotent.
 #
 # Kill switch: select and sweep run only while the repository variable AUTO_MERGE_ENABLED is
 # 'true'. close always runs, because Linear no longer closes help tickets at merge.
