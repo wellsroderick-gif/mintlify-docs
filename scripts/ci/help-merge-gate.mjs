@@ -3,8 +3,9 @@
  * Help-PR merge gate (WR-9862): the release-proof gate, the merge, and closing the help ticket.
  *
  * Runs ONLY from .github/workflows/auto-merge-help-prs.yml. That workflow is trusted: it starts
- * from `workflow_run`, `schedule`, `workflow_dispatch` and `pull_request_target`, all of which run
- * the definition on `main`. It checks out `main`, never a PR's head, and it is the only place the
+ * from `workflow_run`, `repository_dispatch`, `schedule`, `workflow_dispatch` and
+ * `pull_request_target`, all of which run the definition on `main`. It checks out `main`, never a
+ * PR's head, and it is the only place the
  * Linear key (Environment `linear-robot`, main only) can be read. The six content checks run in
  * help-pr-checks.yml, on the PR's code, with no secrets.
  *
@@ -63,7 +64,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { linearRequest } from "./linear-auth.mjs";
-import { manifestFrom, proofFromReleases } from "./release-proof-core.mjs";
+import { manifestFrom, membersFrom, proofFromReleases } from "./release-proof-core.mjs";
 import { titleStrongKeys } from "./ticket-ownership-core.mjs";
 
 export const CHECKS_WORKFLOW = "help-pr-checks.yml";
@@ -82,12 +83,13 @@ export const PASS_LABEL = "review-pass";
 export const HOLD_LABELS = Object.freeze(["review-blocked", "needs-scope"]);
 export const NEEDS_HUMAN_INPUT_GROUP_NAME = "Needs Human Input";
 export const FLAT_NEEDS_HUMAN_INPUT_LABEL = "needs-human-input";
+export const WAITING_ON_FIX_LABEL = "waiting-on-fix";
 /** Stub in offline tests; production resolves the Linear label group at I/O time. */
 export const NEEDS_HUMAN_INPUT_STATUS_NAMES = Object.freeze([
   "unanswered",
   "action-owed",
   "answered",
-  "waiting-on-fix",
+  WAITING_ON_FIX_LABEL,
 ]);
 export const REVIEW_MARKER = "<!-- wr-ca-review -->";
 export const SMOKE_STATE = "Ready for Smoke Test";
@@ -96,6 +98,7 @@ export const PATH_STALL_MARKER = "<!-- wr-help-path-stall -->";
 export const STALL_ALARM_HOURS = 24;
 const VERDICT_PASS_RE = /^\*\*Review \(command-admin\):\*\*\s*pass\s*$/im;
 const REVIEWED_SHA_RE = /^Reviewed-SHA:\s*([0-9a-f]{40})\s*$/im;
+const FULL_SHA = /^[0-9a-f]{40}$/i;
 
 // ---- pure decisions -----------------------------------------------------------------------------
 
@@ -225,32 +228,48 @@ export function judgeChecks(runs) {
 }
 
 /**
- * GitHub's own verdict. `null` means it has not computed one yet, which holds too.
- * @param {any} pr GitHub REST single-PR object
+ * GitHub mergeability: REST `mergeable` booleans, `mergeable_state: dirty`, and `gh pr view --json
+ * mergeable` string enums (MERGEABLE / CONFLICTING / UNKNOWN). Unknown holds (WR-68160).
+ * @param {any} pr GitHub REST or CLI PR fields
  */
 export function judgeMergeable(pr) {
-  if (pr?.mergeable === true) return { ok: true, reason: "mergeable" };
-  if (pr?.mergeable === false) return { ok: false, reason: "it does not merge cleanly into main" };
+  const state = String(pr?.mergeable_state ?? "").toLowerCase();
+  if (state === "dirty") return { ok: false, reason: "it does not merge cleanly into main" };
+  const raw = pr?.mergeable;
+  if (raw === true) return { ok: true, reason: "mergeable" };
+  if (raw === false) return { ok: false, reason: "it does not merge cleanly into main" };
+  if (typeof raw === "string") {
+    const s = raw.toUpperCase();
+    if (s === "MERGEABLE") return { ok: true, reason: "mergeable" };
+    if (s === "CONFLICTING") return { ok: false, reason: "it does not merge cleanly into main" };
+  }
   return { ok: false, reason: "GitHub has not worked out whether it merges cleanly yet" };
 }
 
 /**
  * Is ONE blocker spent? By its own repo's release rule, never by state alone.
- *   - no `repo:*` label (WR-Games): only a verified WR-Games release proves it;
+ *   - no `repo:*` label (WR-Games): a verified WR-Games release proves it, or Done with `auto-merged`
+ *     (develop-shipped while `verify-blocked` blocks release proof);
  *   - `repo:mintlify-docs`: Done AND a merged PR here that names it -- `main` is the live site, so
  *     that merge was its release;
  *   - any other `repo:*` label, or anything unreadable: NOT spent.
  * Canceled is never spent on either arm.
  * @param {{ identifier?: string, stateType?: string, labels?: string[] }} blocker
- * @param {{ releases: any[], mergedKeys: Set<string> }} ctx
+ * @param {{ releases: any[], mergedKeys: Set<string>, parents?: Record<string, string | null | undefined> }} ctx
  */
 export function blockerSpent(blocker, ctx) {
   const key = blocker?.identifier;
   if (!key || typeof blocker?.stateType !== "string") return { spent: false, reason: `${key ?? "?"}: unreadable` };
   const repo = (blocker.labels ?? []).filter((n) => String(n).trim().toLowerCase().startsWith("repo:"));
   if (repo.length === 0) {
-    const p = proofFromReleases(key, ctx.releases);
-    return { spent: p.proven, reason: p.proven ? `${key}: shipped in ${p.release}` : `${key}: not in a verified WR-Games release yet (${p.reason})` };
+    const p = proofFromReleases(key, ctx.releases, ctx.parents ?? {});
+    if (p.proven) {
+      return { spent: true, reason: `${key}: shipped in ${p.release}` };
+    }
+    if (blocker.stateType === "completed" && (blocker.labels ?? []).includes("auto-merged")) {
+      return { spent: true, reason: `${key}: develop-shipped (auto-merged label)` };
+    }
+    return { spent: false, reason: `${key}: not in a verified WR-Games release yet (${p.reason})` };
   }
   if (repo.length === 1 && repo[0] === REPO_LABEL) {
     const ok = blocker.stateType === "completed" && ctx.mergedKeys.has(key);
@@ -261,7 +280,7 @@ export function blockerSpent(blocker, ctx) {
 
 /**
  * @param {{ blockers: any[], truncated: boolean } | null} blockers
- * @param {{ releases: any[], mergedKeys: Set<string> }} ctx
+ * @param {{ releases: any[], mergedKeys: Set<string>, parents?: Record<string, string | null | undefined> }} ctx
  */
 export function judgeBlockers(blockers, ctx) {
   if (!blockers) return { ok: false, reason: "its blockers could not be read" };
@@ -317,6 +336,31 @@ export function needsHumanInputHoldHits(issueLabelNames, groupChildNames) {
 }
 
 /**
+ * NHI labels that block lane merge. Omits flat `needs-human-input` and `waiting-on-fix` when every
+ * blocker is spent (WR-59877-S1). Fails closed when `waiting-on-fix` is present but blockers are omitted.
+ * @param {string[]} issueLabelNames
+ * @param {string[]} groupChildNames
+ * @param {{ blockers: any[], truncated: boolean } | null | undefined} blockers
+ * @param {{ releases: any[], mergedKeys: Set<string> }} [blockerCtx]
+ * @returns {{ ok: true, holds: string[] } | { ok: false, reason: string }}
+ */
+export function mergeBlockingNhiHolds(issueLabelNames, groupChildNames, blockers, blockerCtx) {
+  let nhiHolds = needsHumanInputHoldHits(issueLabelNames, groupChildNames);
+  if (!issueLabelNames.includes(WAITING_ON_FIX_LABEL)) {
+    return { ok: true, holds: nhiHolds };
+  }
+  if (blockers === undefined) {
+    return { ok: false, reason: "waiting-on-fix hold: blockers not supplied" };
+  }
+  const verdict = judgeBlockers(blockers, blockerCtx ?? { releases: [], mergedKeys: new Set() });
+  if (!verdict.ok) {
+    return { ok: true, holds: nhiHolds };
+  }
+  nhiHolds = nhiHolds.filter((h) => h !== FLAT_NEEDS_HUMAN_INPUT_LABEL && h !== WAITING_ON_FIX_LABEL);
+  return { ok: true, holds: nhiHolds };
+}
+
+/**
  * @param {any} data GraphQL `issueLabels` connection payload
  * @returns {string[]}
  */
@@ -335,7 +379,11 @@ export function parseNeedsHumanInputChildNames(data) {
  * skip this entirely.
  * @param {any} issue Linear issue with state, labels, comments
  * @param {string} headSha
- * @param {{ needsHumanInputChildNames?: string[] | null }} [opts]
+ * @param {{
+ *   needsHumanInputChildNames?: string[] | null,
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
+ * }} [opts]
  */
 export function judgeLaneTicket(issue, headSha, opts = {}) {
   if (!issue) return { ok: false, reason: "ticket unreadable" };
@@ -349,8 +397,9 @@ export function judgeLaneTicket(issue, headSha, opts = {}) {
     return { ok: false, reason: "Needs Human Input label group unreadable" };
   }
   const holds = HOLD_LABELS.filter((h) => names.includes(h));
-  const nhiHolds = needsHumanInputHoldHits(names, groupChildNames);
-  const allHolds = [...holds, ...nhiHolds];
+  const nhiResult = mergeBlockingNhiHolds(names, groupChildNames, opts.blockers, opts.blockerCtx);
+  if (!nhiResult.ok) return nhiResult;
+  const allHolds = [...holds, ...nhiResult.holds];
   if (allHolds.length) return { ok: false, reason: `ticket carries ${allHolds.join(", ")}` };
   if (!names.includes(PASS_LABEL)) return { ok: false, reason: "no review-pass yet" };
   const reviewed = newestReviewedSha(issue?.comments?.nodes ?? []);
@@ -366,7 +415,11 @@ export function judgeLaneTicket(issue, headSha, opts = {}) {
  * @param {string | null | undefined} headRef
  * @param {any} issue
  * @param {string} headSha
- * @param {{ needsHumanInputChildNames?: string[] | null }} [opts]
+ * @param {{
+ *   needsHumanInputChildNames?: string[] | null,
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
+ * }} [opts]
  */
 export function laneSweepTicketGate(headRef, issue, headSha, opts = {}) {
   if (!isLaneBranch(headRef)) return { ok: true, reason: "not a lane branch" };
@@ -384,13 +437,25 @@ export function laneSweepTicketGate(headRef, issue, headSha, opts = {}) {
  *   liveBlocker: boolean,
  *   nowMs: number,
  *   needsHumanInputChildNames?: string[],
+ *   blockers?: { blockers: any[], truncated: boolean } | null,
+ *   blockerCtx?: { releases: any[], mergedKeys: Set<string> },
  * }} args
  */
-export function pathStallEligible({ ticket, headSha, pathsVeto, checksOk, liveBlocker, nowMs, needsHumanInputChildNames = [] }) {
+export function pathStallEligible({
+  ticket,
+  headSha,
+  pathsVeto,
+  checksOk,
+  liveBlocker,
+  nowMs,
+  needsHumanInputChildNames = [],
+  blockers,
+  blockerCtx,
+}) {
   if (!pathsVeto) return { eligible: false, reason: "no path veto" };
   if (!checksOk) return { eligible: false, reason: "Help PR checks not green" };
   if (liveBlocker) return { eligible: false, reason: "live blocker" };
-  const lane = judgeLaneTicket(ticket, headSha, { needsHumanInputChildNames });
+  const lane = judgeLaneTicket(ticket, headSha, { needsHumanInputChildNames, blockers, blockerCtx });
   if (!lane.ok) return { eligible: false, reason: `ticket: ${lane.reason}` };
   const reviewedAt = reviewPassVerdictAt(ticket?.comments?.nodes ?? []);
   if (reviewedAt === null) return { eligible: false, reason: "no review-pass verdict timestamp" };
@@ -458,7 +523,7 @@ export function holdCommentBody({ reason, headSha, at }) {
     HOLD_MARKER,
     `**Help merge gate: holding.** ${reason[0].toUpperCase()}${reason.slice(1)}.`,
     "",
-    `Head \`${headSha}\`, checked ${at}. The gate looks again when the checks finish and every hour; this comment is rewritten in place when the reason changes.`,
+    `Head \`${headSha}\`, checked ${at}. The gate looks again after Help PR checks finish, when WR-Games sends a help-merge wake (help-merge-review-pass or help-merge-release-unblock), or on the hourly schedule backstop; this comment is rewritten in place when the reason changes.`,
   ].join("\n");
 }
 
@@ -595,32 +660,79 @@ export async function readBlockers(key) {
   };
 }
 
-/** Completed Releases whose manifest names one of `keys`, with their comments. @param {string[]} keys */
-export async function readReleases(keys) {
-  if (keys.length === 0) return [];
+/** @type {{ fingerprint: string, releases: any[], parents: Record<string, string> } | null} */
+let blockerProofCache = null;
+
+/** Completed Releases project issues (no comments). Cached for the current sweep invocation. */
+async function readCompletedReleaseNodes() {
   const all = await linearAll(
     `query($after:String){ issues(filter:{ project:{ name:{ eq:"Releases" } }, state:{ type:{ eq:"completed" } } }, first:100, after:$after){ nodes{ identifier description state{ type } project{ name } } pageInfo{ hasNextPage endCursor } } }`,
     {},
     (x) => x?.issues,
   );
   if (all.truncated) throw new Error("the Releases list was truncated");
-  const out = [];
-  for (const n of all.nodes.filter((r) => keys.some((k) => manifestFrom(r.description).includes(k)))) {
-    const c = await linearAll(
-      `query($id:String!, $after:String){ issue(id:$id){ comments(first:100, after:$after){ nodes{ body } pageInfo{ hasNextPage endCursor } } } }`,
-      { id: n.identifier },
-      (x) => x?.issue?.comments,
-    );
-    if (c.truncated) throw new Error(`comments truncated on ${n.identifier}`);
-    out.push({
-      identifier: n.identifier,
-      project: n.project?.name ?? null,
-      stateType: n.state?.type ?? null,
-      description: n.description ?? "",
-      comments: c.nodes.map((/** @type {any} */ x) => x.body ?? ""),
-    });
+  return all.nodes;
+}
+
+/**
+ * WR-47003 — release proof inputs for WR-Games blockers (direct manifest + batch/consolidation members).
+ * Caches the completed-Releases scan and manifest-parent descriptions for one sweep run.
+ * @param {string[]} needsRelease blocker keys with no `repo:*` label
+ * @param {Set<string>} mergedKeys
+ */
+export async function buildBlockerCtx(needsRelease, mergedKeys) {
+  const keys = [...new Set(needsRelease)];
+  if (keys.length === 0) return { releases: [], mergedKeys, parents: {} };
+  const fingerprint = keys.slice().sort().join("\n");
+  if (!blockerProofCache || blockerProofCache.fingerprint !== fingerprint) {
+    const nodes = await readCompletedReleaseNodes();
+    /** @type {Map<string, string[]>} */
+    const manifestKeysOf = new Map(nodes.map((n) => [n.identifier, manifestFrom(n.description ?? "")]));
+    const leadingManifestKeys = new Set([...manifestKeysOf.values()].flat());
+    /** @type {Record<string, string>} */
+    const parents = {};
+    for (const key of keys) {
+      const parentCandidates = await linearAll(
+        `query($contains:String!, $after:String){ issues(filter:{ description:{ contains:$contains } }, first:100, after:$after){ nodes{ identifier description } pageInfo{ hasNextPage endCursor } } }`,
+        { contains: key },
+        (x) => x?.issues,
+      );
+      if (parentCandidates.truncated) throw new Error(`parent search truncated for ${key}`);
+      for (const p of parentCandidates.nodes) {
+        if (!leadingManifestKeys.has(p.identifier)) continue;
+        const memberKeys = membersFrom(p.description ?? "");
+        if (memberKeys === null) continue;
+        if (memberKeys.includes(key)) parents[p.identifier] = p.description ?? "";
+      }
+    }
+    const releaseIds = new Set();
+    for (const key of keys) {
+      for (const n of nodes) {
+        const manifestKeys = manifestKeysOf.get(n.identifier) ?? [];
+        if (manifestKeys.includes(key)) releaseIds.add(n.identifier);
+        else if (manifestKeys.some((p) => parents[p] !== undefined)) releaseIds.add(n.identifier);
+      }
+    }
+    const releases = [];
+    for (const n of nodes) {
+      if (!releaseIds.has(n.identifier)) continue;
+      const c = await linearAll(
+        `query($id:String!, $after:String){ issue(id:$id){ comments(first:100, after:$after){ nodes{ body } pageInfo{ hasNextPage endCursor } } } }`,
+        { id: n.identifier },
+        (x) => x?.issue?.comments,
+      );
+      if (c.truncated) throw new Error(`comments truncated on ${n.identifier}`);
+      releases.push({
+        identifier: n.identifier,
+        project: n.project?.name ?? null,
+        stateType: n.state?.type ?? null,
+        description: n.description ?? "",
+        comments: c.nodes.map((/** @type {any} */ x) => x.body ?? ""),
+      });
+    }
+    blockerProofCache = { fingerprint, releases, parents };
   }
-  return out;
+  return { releases: blockerProofCache.releases, mergedKeys, parents: blockerProofCache.parents };
 }
 
 /** The ticket named by every MERGED PR into main: this repo's release record. */
@@ -657,7 +769,7 @@ async function hold(pr, reason) {
   const comments = await gh(`repos/${REPO}/issues/${pr.number}/comments?per_page=100`);
   const mine = comments.find((/** @type {any} */ c) => String(c.body ?? "").includes(HOLD_MARKER));
   if (mine) {
-    // Rewrite only when the reason or the head changed, so the hourly sweep does not churn the PR.
+    // Rewrite only when the reason or the head changed, so repeated wakes without a new hold reason do not churn the PR.
     if (String(mine.body).split("\n").slice(0, 2).join("\n") === body.split("\n").slice(0, 2).join("\n") && String(mine.body).includes(pr.head.sha)) return;
     await gh(`repos/${REPO}/issues/comments/${mine.id}`, { method: "PATCH", body: { body } });
   } else {
@@ -798,13 +910,18 @@ async function sweep() {
       continue;
     }
     const key = ticketKeyOf({ headRef: pr.head.ref, title: pr.title });
+    /** @type {{ blockers: any[], truncated: boolean } | null} */
+    let blockersRead = null;
+    /** @type {{ releases: any[], mergedKeys: Set<string> } | null} */
+    let blockerCtx = null;
     if (key) {
       let verdict;
       try {
-        const blockers = await readBlockers(key);
-        const needsRelease = blockers.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
-        if (blockers.blockers.length && !merged) merged = await mergedKeys();
-        verdict = judgeBlockers(blockers, { releases: await readReleases(needsRelease), mergedKeys: merged ?? new Set() });
+        blockersRead = await readBlockers(key);
+        const needsRelease = blockersRead.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
+        if (blockersRead.blockers.length && !merged) merged = await mergedKeys();
+        blockerCtx = await buildBlockerCtx(needsRelease, merged ?? new Set());
+        verdict = judgeBlockers(blockersRead, blockerCtx);
       } catch (e) {
         verdict = { ok: false, reason: `its blockers or releases could not be read (${errText(e)})` };
       }
@@ -829,7 +946,11 @@ async function sweep() {
         await hold(pr, `${key} could not be read (${errText(e)})`);
         continue;
       }
-      const lane = laneSweepTicketGate(pr.head.ref, ticket, pr.head.sha, { needsHumanInputChildNames });
+      const lane = laneSweepTicketGate(pr.head.ref, ticket, pr.head.sha, {
+        needsHumanInputChildNames,
+        blockers: blockersRead,
+        blockerCtx: blockerCtx ?? undefined,
+      });
       if (!lane.ok) {
         await hold(pr, `${key}: ${lane.reason}`);
         continue;
@@ -879,6 +1000,85 @@ async function sweep() {
     }
   }
   await stall();
+  await sweepCloseBackstop();
+}
+
+/** Recently merged lane PRs whose ticket close was missed (hand merge, blocked `pull_request_target`, etc.). */
+const SWEEP_CLOSE_BACKSTOP_DAYS = 14;
+
+async function sweepCloseBackstop() {
+  const cutoff = Date.now() - SWEEP_CLOSE_BACKSTOP_DAYS * 24 * 60 * 60 * 1000;
+  log(`help-merge-gate: sweep close backstop (lane PRs merged since ${new Date(cutoff).toISOString()})`);
+  for (let page = 1; page <= 5; page++) {
+    const prs = await gh(`repos/${REPO}/pulls?state=closed&base=main&per_page=100&page=${page}&sort=updated&direction=desc`);
+    let sawOlder = false;
+    for (const p of prs) {
+      if (!p.merged_at) continue;
+      if (Date.parse(p.merged_at) < cutoff) {
+        sawOlder = true;
+        continue;
+      }
+      if (!isLaneBranch(p.head?.ref)) continue;
+      const key = ticketKeyOf({ headRef: p.head.ref, title: p.title });
+      if (!key) continue;
+      let ticket;
+      try {
+        ticket = await readTicket(key);
+      } catch (e) {
+        console.error(`help-merge-gate backstop: ${key} unreadable (${errText(e)})`);
+        process.exitCode = 1;
+        continue;
+      }
+      const decision = closeDecision(ticket, p.head.ref);
+      if (decision === "none" || decision === "skip") continue;
+      log(`  backstop #${p.number} ${key}: ticket still open (${ticket?.state?.name ?? "?"}) -> close`);
+      try {
+        await closeTicket({
+          prNumber: p.number,
+          headRef: p.head.ref,
+          title: p.title,
+          mergeSha: p.merge_commit_sha ?? "",
+        });
+      } catch (e) {
+        console.error(`help-merge-gate backstop: #${p.number} ${key} FAILED: ${errText(e)}`);
+        process.exitCode = 1;
+      }
+    }
+    if (prs.length < 100 || sawOlder) return;
+  }
+}
+
+/** `push` to main: close ticket(s) for PR(s) associated with the merge commit (WR-68160). */
+async function closePush() {
+  const sha = String(process.env.PUSH_SHA ?? process.env.GITHUB_SHA ?? "");
+  if (!FULL_SHA.test(sha)) {
+    console.error("help-merge-gate close-push: missing merge commit SHA");
+    process.exitCode = 1;
+    return;
+  }
+  const res = await fetch(`https://api.github.com/repos/${REPO}/commits/${sha}/pulls`, {
+    headers: {
+      Authorization: `Bearer ${process.env.GH_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+  });
+  const text = await res.text();
+  const pulls = text ? JSON.parse(text) : [];
+  if (!res.ok) throw new Error(`GitHub GET commits/${sha}/pulls -> ${res.status}: ${JSON.parse(text)?.message ?? text.slice(0, 200)}`);
+  if (!Array.isArray(pulls) || pulls.length === 0) {
+    log(`close-push: no PR linked to ${sha.slice(0, 8)}, nothing to close`);
+    return;
+  }
+  for (const p of pulls) {
+    if (!p.merged_at) continue;
+    await closeTicket({
+      prNumber: p.number,
+      headRef: p.head?.ref ?? "",
+      title: p.title ?? "",
+      mergeSha: p.merge_commit_sha ?? sha,
+    });
+  }
 }
 
 /** Path-hold stall scan for lane PRs (WR-48828). */
@@ -902,11 +1102,16 @@ async function stall() {
     if (paths.ok) continue;
     const vetoed = vetoedPaths(files);
     let liveBlocker = true;
+    /** @type {{ blockers: any[], truncated: boolean } | null} */
+    let blockersRead = null;
+    /** @type {{ releases: any[], mergedKeys: Set<string> } | null} */
+    let blockerCtx = null;
     try {
-      const blockers = await readBlockers(key);
-      const needsRelease = blockers.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
-      if (blockers.blockers.length && !merged) merged = await mergedKeys();
-      liveBlocker = !judgeBlockers(blockers, { releases: await readReleases(needsRelease), mergedKeys: merged ?? new Set() }).ok;
+      blockersRead = await readBlockers(key);
+      const needsRelease = blockersRead.blockers.filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:"))).map((b) => b.identifier);
+      if (blockersRead.blockers.length && !merged) merged = await mergedKeys();
+      blockerCtx = await buildBlockerCtx(needsRelease, merged ?? new Set());
+      liveBlocker = !judgeBlockers(blockersRead, blockerCtx).ok;
     } catch (e) {
       log(`  stall #${pr.number} ${key}: blockers unreadable (${errText(e)}), skip`);
       continue;
@@ -926,6 +1131,8 @@ async function stall() {
       liveBlocker,
       nowMs: Date.now(),
       needsHumanInputChildNames,
+      blockers: blockersRead,
+      blockerCtx: blockerCtx ?? undefined,
     });
     if (!elig.eligible) {
       log(`  stall #${pr.number} ${key}: not yet (${elig.reason})`);
@@ -984,12 +1191,13 @@ const MODES = {
         mergeSha: String(process.env.PR_MERGE_SHA ?? ""),
       }),
   },
+  "close-push": { needs: ["GH_TOKEN", "LINEAR_API_KEY"], run: closePush },
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mode = MODES[process.argv[2] ?? ""];
   if (!mode) {
-    console.error("usage: help-merge-gate.mjs select | sweep | stall | close");
+    console.error("usage: help-merge-gate.mjs select | sweep | stall | close | close-push");
     process.exitCode = 1;
   } else {
     // Names only, never values.

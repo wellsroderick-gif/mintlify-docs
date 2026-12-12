@@ -7,10 +7,12 @@ import { describe, it } from "node:test";
 
 import {
   CLOSE_MARKER,
+  FLAT_NEEDS_HUMAN_INPUT_LABEL,
   HOLD_MARKER,
   NEEDS_HUMAN_INPUT_STATUS_NAMES,
   NO_TICKET_MARKER,
   PASS_LABEL,
+  WAITING_ON_FIX_LABEL,
   REVIEW_MARKER,
   SMOKE_STATE,
   blockerSpent,
@@ -23,6 +25,7 @@ import {
   judgeBlockers,
   judgeChecks,
   judgeLaneTicket,
+  mergeBlockingNhiHolds,
   judgeMergeable,
   judgePaths,
   keyFromBranch,
@@ -216,11 +219,18 @@ describe("Help PR checks on the head", () => {
 });
 
 describe("mergeability", () => {
-  it("only GitHub's true passes", () => {
+  it("REST booleans and gh CLI mergeable enums (WR-68160)", () => {
     assert.equal(judgeMergeable({ mergeable: true }).ok, true);
     assert.equal(judgeMergeable({ mergeable: false }).ok, false);
+    assert.equal(judgeMergeable({ mergeable: "MERGEABLE" }).ok, true);
+    assert.equal(judgeMergeable({ mergeable: "CONFLICTING" }).ok, false);
+    assert.equal(judgeMergeable({ mergeable: "UNKNOWN" }).ok, false);
     assert.equal(judgeMergeable({ mergeable: null }).ok, false);
     assert.equal(judgeMergeable(null).ok, false);
+  });
+  it("mergeable_state dirty is not clean", () => {
+    assert.equal(judgeMergeable({ mergeable: null, mergeable_state: "dirty" }).ok, false);
+    assert.match(judgeMergeable({ mergeable: null, mergeable_state: "dirty" }).reason, /does not merge cleanly/);
   });
 });
 
@@ -233,11 +243,46 @@ describe("blockers — spent by release proof, never by state", () => {
       assert.equal(proofFromReleases(c.key, [{ ...fx.release, ...c.mutate }]).proven, c.proven);
     });
   }
+  const mfx = fx.memberCases;
+  if (mfx) {
+    for (const c of mfx.cases) {
+      it(`member fixture: ${c.name}`, () => {
+        const release = { ...mfx.release, ...(c.mutate ?? {}) };
+        const parents = { ...mfx.parents, ...(c.parentsMutate ?? {}) };
+        const p = proofFromReleases(c.key, [release], parents);
+        assert.equal(p.proven, c.proven);
+        if (c.reason) assert.equal(p.reason, c.reason);
+      });
+    }
+  }
   it("a WR-Games blocker shipped in a verified release is spent", () => {
     assert.equal(blockerSpent({ identifier: "WR-7165", stateType: "completed", labels: ["Improvement"] }, ctx).spent, true);
   });
+  it("a WR-Games batch member is spent through parents map (WR-47003)", () => {
+    const memberCtx = {
+      releases: [mfx.release],
+      mergedKeys: new Set(),
+      parents: mfx.parents,
+    };
+    assert.equal(
+      blockerSpent({ identifier: "WR-39898", stateType: "completed", labels: [] }, memberCtx).spent,
+      true,
+    );
+  });
   it("a WR-Games blocker that is Done but in no verified release is NOT spent", () => {
     assert.equal(blockerSpent({ identifier: "WR-5000", stateType: "completed", labels: [] }, ctx).spent, false);
+  });
+  it("a Done WR-Games blocker with auto-merged is spent as develop-shipped without release proof", () => {
+    const emptyCtx = { releases: [], mergedKeys: new Set() };
+    const spent = blockerSpent(
+      { identifier: "WR-48829", stateType: "completed", labels: ["verify-blocked", "auto-merged"] },
+      emptyCtx,
+    );
+    assert.equal(spent.spent, true);
+    assert.match(spent.reason, /develop-shipped.*auto-merged/i);
+    const notSpent = blockerSpent({ identifier: "WR-48829", stateType: "completed", labels: ["verify-blocked"] }, emptyCtx);
+    assert.equal(notSpent.spent, false);
+    assert.match(notSpent.reason, /not in a verified WR-Games release/);
   });
   it("a CANCELED WR-Games blocker is NOT spent", () => {
     assert.equal(blockerSpent({ identifier: "WR-5000", stateType: "canceled", labels: [] }, ctx).spent, false);
@@ -325,6 +370,75 @@ describe("lane ticket merge gate (WR-35114)", () => {
   });
 });
 
+describe("spent-wait NHI carve-out (WR-59877-S1)", () => {
+  const fx = JSON.parse(read("./release-proof-cases.json"));
+  const blockerCtx = { releases: [fx.release], mergedKeys: new Set() };
+  const spentGamesBlocker = {
+    blockers: [{ identifier: "WR-7165", stateType: "completed", labels: [] }],
+    truncated: false,
+  };
+  const liveGamesBlocker = {
+    blockers: [{ identifier: "WR-5000", stateType: "started", labels: [] }],
+    truncated: false,
+  };
+  const passLabels = (/** @type {string[]} */ extra) => ({
+    nodes: [{ name: "repo:mintlify-docs" }, { name: PASS_LABEL }, ...extra.map((name) => ({ name }))],
+  });
+  const passComments = {
+    nodes: [{ createdAt: "2026-11-10T00:00:00Z", body: `${REVIEW_MARKER}\nReviewed-SHA: ${HEAD}` }],
+  };
+  const laneOpts = (/** @type {{ blockers?: any, blockerCtx?: any }} */ over) => ({
+    ...nhiOpts,
+    ...over,
+  });
+
+  it("waiting-on-fix with every blocker spent bypasses flat NHI and waiting-on-fix", () => {
+    const t = laneTicket({
+      labels: passLabels([FLAT_NEEDS_HUMAN_INPUT_LABEL, WAITING_ON_FIX_LABEL]),
+      comments: passComments,
+    });
+    assert.equal(judgeLaneTicket(t, HEAD, laneOpts({ blockers: spentGamesBlocker, blockerCtx })).ok, true);
+  });
+
+  it("waiting-on-fix with a live blocker still holds", () => {
+    const t = laneTicket({
+      labels: passLabels([FLAT_NEEDS_HUMAN_INPUT_LABEL, WAITING_ON_FIX_LABEL]),
+      comments: passComments,
+    });
+    const r = judgeLaneTicket(t, HEAD, laneOpts({ blockers: liveGamesBlocker, blockerCtx }));
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /waiting-on-fix|needs-human-input/);
+  });
+
+  it("waiting-on-fix with spent blockers but unanswered still holds", () => {
+    const t = laneTicket({
+      labels: passLabels([FLAT_NEEDS_HUMAN_INPUT_LABEL, WAITING_ON_FIX_LABEL, "unanswered"]),
+      comments: passComments,
+    });
+    const r = judgeLaneTicket(t, HEAD, laneOpts({ blockers: spentGamesBlocker, blockerCtx }));
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /unanswered/);
+    assert.doesNotMatch(r.reason, /waiting-on-fix/);
+  });
+
+  it("waiting-on-fix without blockers supplied fails closed", () => {
+    const t = laneTicket({
+      labels: passLabels([WAITING_ON_FIX_LABEL]),
+      comments: passComments,
+    });
+    const r = judgeLaneTicket(t, HEAD, nhiOpts);
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /blockers not supplied/);
+  });
+
+  it("mergeBlockingNhiHolds keeps unreadable blockers blocking", () => {
+    const names = [FLAT_NEEDS_HUMAN_INPUT_LABEL, WAITING_ON_FIX_LABEL];
+    const r = mergeBlockingNhiHolds(names, [...NEEDS_HUMAN_INPUT_STATUS_NAMES], null, blockerCtx);
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.holds, names);
+  });
+});
+
 describe("path-hold stall (WR-48828)", () => {
   const HEAD = "a".repeat(40);
   const now = Date.parse("2026-11-30T12:00:00Z");
@@ -402,6 +516,13 @@ describe("hand-merge check (WR-48828)", () => {
     needsHumanInputChildNames: [...NEEDS_HUMAN_INPUT_STATUS_NAMES],
   };
 
+  it("path-vetoed lane PR with gh CLI MERGEABLE string is ADMIN REQUIRED (WR-68160-SMK-1)", () => {
+    const r = evaluateHandMergeCheck({ ...baseInput, mergeable: "MERGEABLE" });
+    assert.equal(r.ok, true);
+    assert.equal(r.adminRequired, true);
+    assert.equal(r.refusals.length, 0);
+  });
+
   it("path-vetoed lane PR is ADMIN REQUIRED with one admin-merge line", () => {
     const r = evaluateHandMergeCheck(baseInput);
     assert.equal(r.ok, true);
@@ -419,6 +540,35 @@ describe("hand-merge check (WR-48828)", () => {
   it("content-only lane PR is CLEAR", () => {
     const r = evaluateHandMergeCheck({ ...baseInput, files: [{ filename: "guides/x.mdx" }] });
     assert.equal(r.adminRequired, false);
+  });
+
+  it("WR-59983-SMK-2: spent wait + path veto is ADMIN REQUIRED, not NHI refusal", () => {
+    const fx = JSON.parse(read("./release-proof-cases.json"));
+    const spentWaitTicket = laneTicket({
+      labels: {
+        nodes: [
+          { name: "repo:mintlify-docs" },
+          { name: PASS_LABEL },
+          { name: FLAT_NEEDS_HUMAN_INPUT_LABEL },
+          { name: WAITING_ON_FIX_LABEL },
+        ],
+      },
+      comments: {
+        nodes: [{ createdAt: "2026-11-28T00:00:00Z", body: `${REVIEW_MARKER}\n**Review (command-admin):** pass\nReviewed-SHA: ${HEAD}` }],
+      },
+    });
+    const r = evaluateHandMergeCheck({
+      ...baseInput,
+      ticket: spentWaitTicket,
+      blockers: { blockers: [{ identifier: "WR-7165", stateType: "completed", labels: [] }], truncated: false },
+      blockerCtx: { releases: [fx.release], mergedKeys: new Set() },
+    });
+    assert.equal(r.ok, true);
+    assert.equal(r.adminRequired, true);
+    assert.equal(r.refusals.length, 0);
+    for (const why of r.refusals) {
+      assert.doesNotMatch(why, /waiting-on-fix|needs-human-input/);
+    }
   });
 });
 
@@ -453,6 +603,8 @@ describe("comment bodies", () => {
     assert.equal(b.split("\n")[0], HOLD_MARKER);
     assert.match(b, /Live blocker\(s\): WR-1\./);
     assert.match(b, /abc123/);
+    assert.match(b, /help-merge-review-pass/);
+    assert.doesNotMatch(b, /every hour/);
   });
   it("the close comments carry the marker plus the PR number, which is what makes them once-only", () => {
     assert.equal(closedCommentBody({ prNumber: 7, mergeSha: "def", repo: REPO }).split("\n")[0], `${CLOSE_MARKER} #7`);
@@ -506,9 +658,12 @@ describe("the workflows keep PR code and PR text away from the Linear key", () =
   });
   it("the trusted workflow starts only from events that run main's definition", () => {
     assert.doesNotMatch(trusted, /^\s{2}pull_request:/m);
-    assert.doesNotMatch(trusted, /^\s{2}push:/m);
+    assert.match(trusted, /^\s{2}push:\s*$/m);
     assert.match(trusted, /^\s{2}pull_request_target:/m);
     assert.match(trusted, /^\s{2}workflow_run:/m);
+    assert.match(trusted, /^\s{2}repository_dispatch:/m);
+    assert.match(trusted, /help-merge-review-pass/);
+    assert.match(trusted, /help-merge-release-unblock/);
   });
   it("every checkout in the trusted workflow is main, without persisted credentials", () => {
     const checkouts = trusted.split("uses: actions/checkout@").slice(1);
@@ -519,9 +674,25 @@ describe("the workflows keep PR code and PR text away from the Linear key", () =
     }
     assert.doesNotMatch(trusted, /^\s*ref:.*(head|workflow_run|github\.sha)/m);
   });
-  it("the close job runs only for a merged PR, and the checks workflow holds no secret", () => {
+  it("the close job runs for merged pull_request_target or push to main, and checks hold no secret", () => {
     assert.match(trusted, /github\.event\.pull_request\.merged == true/);
+    assert.match(trusted, /github\.event_name == 'push'/);
+    assert.match(trusted, /help-merge-gate\.mjs close-push/);
     assert.doesNotMatch(checks, /secrets\./);
     assert.doesNotMatch(checks, /environment:/);
+  });
+});
+
+describe("sweep close backstop decision (WR-68160-SMK-2)", () => {
+  const laneIssue = (/** @type {any} */ over) => ({
+    state: { type: "started", name: "In Progress" },
+    labels: { nodes: [{ name: "repo:mintlify-docs" }, { name: PASS_LABEL }] },
+    project: null,
+    ...over,
+  });
+
+  it("a merged lane PR with an open help ticket should be closed on backstop", () => {
+    assert.equal(closeDecision(laneIssue({}), "cursor/wr-68160-x"), "smoke");
+    assert.equal(closeDecision(laneIssue({ state: { type: "completed", name: "Done" } }), "cursor/wr-68160-x"), "skip");
   });
 });

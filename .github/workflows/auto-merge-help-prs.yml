@@ -6,12 +6,17 @@ name: Auto-merge help PRs
 # two jobs that need it name that environment. PR text reaches the script through env:, never
 # inside a run: line. The content checks are help-pr-checks.yml, which holds no secret.
 #
-#   select  after the Help PR checks finish, hourly, or by hand: is any help PR green? No key.
+#   select  when Help PR checks finish, WR-Games repository_dispatch wakes
+#           (help-merge-review-pass / help-merge-release-unblock), hourly schedule backstop, or
+#           workflow_dispatch: is any help PR green? No key. Primary wake order: checks complete,
+#           then dispatch, then schedule (WR-59882 D3).
 #   sweep   only when select found one: the path veto, the release-proof gate, the merge pinned
 #           to the head, closing the help ticket, then the path-hold stall scan (WR-48828;
 #           scripts/ci/help-merge-gate.mjs).
-#   close   whenever a PR into main merges: close the ticket it names. The sweep's own merges
-#           start no workflow (GITHUB_TOKEN), so the sweep closes those itself.
+#   close   whenever a PR into main merges: close the ticket it names. `pull_request_target` is the
+#           original trigger; GitHub's default public-repo policy blocks it (startup_failure, WR-68160),
+#           so `push` to main also runs close via commits/{sha}/pulls. The sweep's own merges start no
+#           workflow (GITHUB_TOKEN), so the sweep closes those itself; push close is idempotent.
 #
 # Kill switch: select and sweep run only while the repository variable AUTO_MERGE_ENABLED is
 # 'true'. close always runs, because Linear no longer closes help tickets at merge.
@@ -20,6 +25,10 @@ on:
   workflow_run:
     workflows: ["Help PR checks"]
     types: [completed]
+  repository_dispatch:
+    types:
+      - help-merge-review-pass
+      - help-merge-release-unblock
   schedule:
     # Hourly, because a PR held for a WR-Games release has no GitHub event to wake it when the
     # release lands.
@@ -28,12 +37,14 @@ on:
   pull_request_target:
     types: [closed]
     branches: [main]
+  push:
+    branches: [main]
 
 permissions: {}
 
 jobs:
   select:
-    if: github.event_name != 'pull_request_target' && vars.AUTO_MERGE_ENABLED == 'true'
+    if: github.event_name != 'pull_request_target' && github.event_name != 'push' && vars.AUTO_MERGE_ENABLED == 'true'
     # hosted-runner: (b) public repo — standard hosted runners are free here, and GitHub advises against self-hosted runners on public repos
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -95,13 +106,16 @@ jobs:
         run: node scripts/ci/help-merge-gate.mjs sweep
 
   close:
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
+    if: |
+      (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true) ||
+      github.event_name == 'push'
     # hosted-runner: (b) public repo — standard hosted runners are free here, and GitHub advises against self-hosted runners on public repos
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: linear-robot
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -112,7 +126,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Close the ticket this PR names
+      - name: Close the ticket this PR names (pull_request_target)
+        if: github.event_name == 'pull_request_target'
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           LINEAR_APP_ROLE: MAINT
@@ -124,3 +139,11 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: node scripts/ci/help-merge-gate.mjs close
+
+      - name: Close tickets for PRs merged in this push
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          PUSH_SHA: ${{ github.sha }}
+        run: node scripts/ci/help-merge-gate.mjs close-push

@@ -29,7 +29,7 @@ import {
   loadNeedsHumanInputChildNames,
   mergedKeys,
   readBlockers,
-  readReleases,
+  buildBlockerCtx,
   readTicket,
   ticketKeyOf,
   vetoedPaths,
@@ -79,7 +79,11 @@ export function evaluateHandMergeCheck(input) {
   const blockers = judgeBlockers(input.blockers, input.blockerCtx);
   if (!blockers.ok) return refuse(blockers.reason);
 
-  const lane = judgeLaneTicket(input.ticket, input.headSha, { needsHumanInputChildNames: input.needsHumanInputChildNames });
+  const lane = judgeLaneTicket(input.ticket, input.headSha, {
+    needsHumanInputChildNames: input.needsHumanInputChildNames,
+    blockers: input.blockers,
+    blockerCtx: input.blockerCtx,
+  });
   if (!lane.ok) return refuse(lane.reason);
 
   const mergeable = judgeMergeable({ mergeable: input.mergeable });
@@ -189,7 +193,7 @@ if (args && "error" in args) {
           .filter((b) => !b.labels.some((/** @type {string} */ n) => n.startsWith("repo:")))
           .map((b) => b.identifier);
         const merged = blockers.blockers.length ? await mergedKeys() : new Set();
-        const blockerCtx = { releases: await readReleases(needsRelease), mergedKeys: merged };
+        const blockerCtx = await buildBlockerCtx(needsRelease, merged);
 
         const r = evaluateHandMergeCheck({
           repo,
