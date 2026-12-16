@@ -90,6 +90,109 @@ export const helpShotsManifest = [
     "surfaceTags": [
       "src/components/game/rules/**"
     ]
+  },
+  {
+    "id": "account-settings",
+    "article": "account-setup",
+    "spot": "Setting your display name and profile photo, in Settings, Account tab",
+    "route": "/users/alex-martinez/settings?tab=account",
+    "state": "desktop 1280 px, light theme, signed in as alex-martinez, onboarding complete",
+    "alt": "The Account Information card in Settings: the profile picture with Change Profile Picture, Display Name, Username with the profile URL, City / Zip and Primary Time Zone",
+    "surfaceTags": [
+      "src/components/user-settings/UserSettingsAccountTab.tsx",
+      "src/components/user-settings/UserSettingsView.tsx"
+    ]
+  },
+  {
+    "id": "creating-events-wizard",
+    "article": "features/creating-events",
+    "spot": "The create event wizard's Type step",
+    "route": "/events/new",
+    "state": "desktop 1280, signed in as frank-shaw, User Hosted Event chosen, no type picked",
+    "alt": "The event wizard asking What kind of event?, with Game Session, Open Game Night and Custom Event",
+    "surfaceTags": [
+      "src/components/event/create-event/create-event-wizard.tsx",
+      "src/components/event/create-event/step-event-type.tsx",
+      "src/components/event/create-event/event-host-select.tsx"
+    ]
+  },
+  {
+    "id": "group-settings-overview",
+    "article": "groups/group-settings-overview",
+    "spot": "The Overview section of group settings: the setup checklist, At a Glance and the analytics summary",
+    "route": "/groups/bgc-verification-stage/manage",
+    "state": "desktop 1280x720, signed in as frank-shaw, organizer, Overview section; develop fixture shows 2 of 3 setup items (no social link)",
+    "alt": "Group settings Overview with the Finish Setting Up Your Group checklist at 2 of 3, the At a Glance stats and the analytics summary",
+    "surfaceTags": [
+      "src/components/group-manage/OverviewSection.tsx",
+      "src/components/group-manage/overview-model.ts",
+      "src/components/group-manage/OverviewAnalyticsCard.tsx",
+      "src/components/group-manage/section-registry.tsx",
+      "src/pages/GroupManageInner.tsx"
+    ]
+  },
+  {
+    "id": "managing-groups-members",
+    "article": "features/managing-groups",
+    "spot": "The Members tab, where an organizer searches the roster and opens a member's actions menu",
+    "route": "/groups/bgc-verification-stage?tab=members",
+    "state": "desktop 1280, signed in as frank-shaw, organizer",
+    "alt": "The group Members tab with the Search members field and member cards, each with a three-dot actions button",
+    "surfaceTags": [
+      "src/components/group/GroupMembersTab.tsx"
+    ]
+  },
+  {
+    "id": "on-the-table-tab",
+    "article": "features/on-the-table",
+    "spot": "The On the Table tab on an event page, where attendees see the games being brought and the tables",
+    "route": "/events/ottland01?tab=on-the-table",
+    "state": "desktop 1280, signed in as frank-shaw, going",
+    "alt": "An event's On the Table tab with the games attendees are bringing, a ranked vote and an open table with its seats",
+    "surfaceTags": [
+      "src/components/event/BringingList.tsx",
+      "src/components/event/bringing-list/**",
+      "src/lib/event-detail-helpers.ts",
+      "src/hooks/use-bringing-list.ts",
+      "src/hooks/use-event-tables.ts"
+    ]
+  },
+  {
+    "id": "quickstart-home",
+    "article": "Quickstart (Get Started with WR-Games in Minutes)",
+    "spot": "Step: Explore the app, the Hub home feed",
+    "route": "/hub",
+    "state": "desktop 1280 px, light theme, signed in as alex-martinez",
+    "alt": "The signed-in Hub: the My Upcoming Events section",
+    "surfaceTags": [
+      "src/pages/Hub.tsx",
+      "src/components/dashboard-band/**",
+      "src/hooks/useDashboardBand.ts"
+    ]
+  },
+  {
+    "id": "roll-call-prompt",
+    "article": "Roll Call (features/roll-call)",
+    "spot": "The Roll Call banner at the top of the event page, asking a going attendee to confirm",
+    "route": "/events/evrcall01",
+    "state": "desktop 1280 px, signed in as alex-martinez, going, Roll Call open and not yet answered",
+    "alt": "The Roll Call banner on an event page asking the attendee to confirm they are still coming, with Still Attending and Can't Make It buttons",
+    "surfaceTags": [
+      "src/components/event/RollCallBanner.tsx",
+      "src/lib/event-fold.ts",
+      "src/hooks/useEventDetailFlow.ts"
+    ]
+  },
+  {
+    "id": "rsvp-card",
+    "article": "features/rsvp-and-waitlist",
+    "spot": "The RSVP card's You're Going button on an event you're attending",
+    "route": "/events/evfold01",
+    "state": "desktop 1280, signed in as alex-martinez, going",
+    "alt": "The green You're Going button at the top of the event's RSVP card",
+    "surfaceTags": [
+      "src/components/event/EventRSVPCard.tsx"
+    ]
   }
 ];
 
