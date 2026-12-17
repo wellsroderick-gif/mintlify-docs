@@ -96,6 +96,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          LINEAR_APP_ROLE: MAINT
+          LINEAR_APP_MAINT_CLIENT_ID: ${{ secrets.LINEAR_APP_MAINT_CLIENT_ID }}
+          LINEAR_APP_MAINT_CLIENT_SECRET: ${{ secrets.LINEAR_APP_MAINT_CLIENT_SECRET }}
+          LINEAR_APP_AUTH_ENABLED: ${{ vars.LINEAR_APP_AUTH_ENABLED }}
         run: node scripts/ci/help-merge-gate.mjs sweep
 
   close:
