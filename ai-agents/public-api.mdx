@@ -1,0 +1,63 @@
+---
+title: "The WR-Games Public API"
+description: "Search and read WR-Games events, groups, games and venues from your own code, and act as a member once they sign in."
+sidebarTitle: "Public API"
+keywords: ["API", "OpenAPI", "developer", "REST", "AI", "agent"]
+---
+
+The WR-Games public API lets your own code search and read events, groups, games and venues, and, once a member signs in, act as that member. It offers the same actions as the [WR-Games MCP Server](/ai-agents/mcp-server), so anything an AI app can do through WR-Games, your code can do too.
+
+## Addresses
+
+| What | Address |
+| :-- | :-- |
+| Base address | `https://wr-games.com/api/v1` |
+| OpenAPI document | `https://wr-games.com/api/v1/openapi.json` |
+
+The OpenAPI document lists every operation, its parameters and what it returns. Point your API tool or code generator at it to get started.
+
+## Without Signing In
+
+Searching and reading public events, groups, games and venues works without signing in. You get the same details a signed-out visitor sees on WR-Games, nothing more. Private and hidden groups, and invite-only events, don't show up.
+
+For example, to find events near Austin:
+
+```bash
+curl "https://wr-games.com/api/v1/events?near=Austin%2C%20TX"
+```
+
+## Acting as a Member
+
+Everything else, like RSVPs, events, groups and collections, runs as a signed-in member. The member signs in and approves your app on WR-Games' **Connect an App** page, and your app gets an access token to send with each request. Sign-in uses OAuth. Call a member operation without a token and the API answers `401`, with a `WWW-Authenticate` header that points to the sign-in details.
+
+The member stays in control:
+
+- Your app can use only the access groups the member allowed and what their plan includes. See [Connect an AI App](/ai-agents/connect-an-ai-app).
+- It never sees or does more than the member can on WR-Games.
+- The member can change its access or disconnect it in **Settings → Integrations → Connected Apps**.
+
+## Beta
+
+Every operation is in beta, so details can change.
+
+## Limits
+
+There's a limit on how often you can call the API. Signed out, it counts per visitor address. Signed-in requests get higher limits, and those go up with the member's plan. When you go over, the API answers `429` with a `Retry-After` header that says how many seconds to wait. Answers also carry `RateLimit` headers, so you can see how much room you have left.
+
+## What It Can't Do
+
+The API can't delete an account, change sign-in details, change a plan or handle payments, or read or send direct messages and group chat. A few other things also stay on WR-Games. See the full list in [Connect an AI App](/ai-agents/connect-an-ai-app).
+
+Still need help? [Contact us](/help/contact).
+
+## Keep Going
+
+<Columns cols={2}>
+  <Card title="The WR-Games MCP Server" icon="plug" href="/ai-agents/mcp-server">
+    Use WR-Games from Claude, ChatGPT or another AI app.
+  </Card>
+
+  <Card title="Connect an AI App" icon="bot" href="/ai-agents/connect-an-ai-app">
+    What members choose when they approve an app.
+  </Card>
+</Columns>
