@@ -131,6 +131,10 @@
             ]
           },
           {
+            "group": "AI Apps and Agents",
+            "pages": []
+          },
+          {
             "group": "Organizer Tools",
             "pages": [
               "features/predictive-attendance",
