@@ -1,0 +1,77 @@
+---
+title: "The WR-Games MCP Server"
+description: "Add WR-Games to Claude, ChatGPT or another AI app that supports MCP connectors, sign in, and choose what the app can do."
+sidebarTitle: "MCP Server"
+keywords: ["MCP", "connector", "AI", "Claude", "ChatGPT", "agent"]
+---
+
+The WR-Games MCP server lets an AI app use WR-Games for you. MCP (Model Context Protocol) is the standard many AI apps, including Claude and ChatGPT, use to add outside tools as connectors. Add WR-Games once, and you can ask the app to find a game night near you, RSVP, or check who's coming to your event.
+
+The server's address:
+
+```text
+https://wr-games.com/mcp
+```
+
+## Add WR-Games to Your AI App
+
+Every AI app names this a little differently, so look for an option to add a **connector**, a **custom connector** or an **MCP server**, usually in the app's settings.
+
+<Steps>
+  <Step title="Add a Connector">
+    Paste `https://wr-games.com/mcp` as the address and give it a name you'll recognize, such as WR-Games.
+  </Step>
+  <Step title="Sign In When Asked">
+    The app opens WR-Games so you can sign in. You'll land on **Connect an App**.
+  </Step>
+  <Step title="Choose What It Can Do">
+    Under **Access**, leave on the groups you want the app to use, then select **Allow Access**. [Connect an AI App](/ai-agents/connect-an-ai-app) explains each group.
+  </Step>
+</Steps>
+
+<Check>
+  You're back in your AI app, and it can use WR-Games within the access you chose.
+</Check>
+
+## Before You Sign In
+
+Without signing in, an AI app can still search and read public events, groups, games and venues. It sees the same things a signed-out visitor sees on WR-Games. When you ask it to do something as you, like RSVP, it asks you to sign in first.
+
+## What the App Sees
+
+Once you're signed in, the app sees only the tools that both your plan and the access you chose allow. It works through the same features you use on WR-Games, so it never sees or does more than you can. [Connect an AI App](/ai-agents/connect-an-ai-app) lists what works without signing in, what any member can do, and what needs Standard or Pro.
+
+All tools are in beta, so they can change.
+
+## Change or Remove Access
+
+Go to **Settings → Integrations → Connected Apps**:
+
+- **Edit Access** changes which groups the app can use.
+- **Disconnect** removes its access to your account.
+
+<Note>
+  Connecting again from the AI app keeps the access it already has. Change it in Connected Apps.
+</Note>
+
+## Limits
+
+There's a limit on how often an app can use WR-Games. Limits are higher when you're signed in, and they go up with your plan. If an app goes over, WR-Games asks it to wait, and it can try again shortly after.
+
+## What It Can't Do
+
+An AI app can't delete your account, change your sign-in details, change your plan or payments, or read or send direct messages and group chat. A few other things also stay on WR-Games. See the full list in [Connect an AI App](/ai-agents/connect-an-ai-app).
+
+Still need help? [Contact us](/help/contact).
+
+## Keep Going
+
+<Columns cols={2}>
+  <Card title="Connect an AI App" icon="bot" href="/ai-agents/connect-an-ai-app">
+    Choose what an app can do, and change or remove its access.
+  </Card>
+
+  <Card title="The WR-Games Public API" icon="code" href="/ai-agents/public-api">
+    The same tools, for building your own.
+  </Card>
+</Columns>

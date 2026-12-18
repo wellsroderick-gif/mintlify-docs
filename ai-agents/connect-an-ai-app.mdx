@@ -1,0 +1,162 @@
+---
+title: "Connect an AI App to WR-Games"
+description: "Connect Claude, ChatGPT or another AI app to your WR-Games account, choose what it can do, and change or remove its access any time."
+sidebarTitle: "Connect an AI App"
+keywords: ["AI", "Claude", "ChatGPT", "Connected Apps", "MCP", "agent"]
+---
+
+You can connect an AI app, such as Claude or ChatGPT, to your WR-Games account. Once it's connected, you can ask it to find events, RSVP, run your group and more, and it acts as you. You choose what it can do, and you can change that or disconnect it any time.
+
+An AI app never gets more than you have. It sees what you can see on WR-Games, and your role in a group still decides what you can do there.
+
+## Connect an App
+
+<Steps>
+  <Step title="Add WR-Games to Your AI App">
+    In your AI app, add WR-Games as a connector using the address `https://wr-games.com/mcp`. [The WR-Games MCP Server](/ai-agents/mcp-server) walks through it.
+  </Step>
+  <Step title="Sign In to WR-Games">
+    When the app asks you to sign in, it opens WR-Games. Sign in if you aren't already, and you'll land on **Connect an App**.
+  </Step>
+  <Step title="Check Where You'll Return">
+    **You'll Return To** shows where WR-Games sends you after you approve. Only continue if you started this from that app.
+  </Step>
+  <Step title="Choose What It Can Do">
+    Under **Access**, every group is selected to start with. Turn off any you don't want the app to use. The groups are explained below.
+  </Step>
+  <Step title="Select Allow Access">
+    You go back to your AI app, and it can start using WR-Games. Select **Deny** instead if you change your mind.
+  </Step>
+</Steps>
+
+<Check>
+  You'll get an email confirming the app was connected. More on that email below.
+</Check>
+
+## What Each Access Group Lets the App Do
+
+| Group | What the App Can Do |
+| :-- | :-- |
+| **Find and browse** | Search events, groups, games and venues, and read your own events, groups, friends and collection. Always on. |
+| **RSVPs and events** | RSVP, cancel an RSVP, create, edit and cancel events, post in event discussions, and suggest venues. |
+| **Groups and posts** | Join and leave groups, create groups, change group settings, send announcements, and post in group forums. |
+| **Friends** | Cancel, accept and decline friend requests, unfriend, block and unblock. |
+| **Games, collection and On the Table** | Bring games to events, start and join tables, and manage your collection and BoardGameGeek sync. |
+
+The app only sees the tools in the groups you leave on.
+
+## What You Need for Each Action
+
+Some things work without signing in. Everything else needs you signed in, with the app connected to your account. Any member can connect an app, whatever their plan. A few actions need <Badge color="orange">Standard</Badge> or <Badge color="orange">Pro</Badge>, and these limits are separate from the access groups you choose.
+
+| When the App Wants To | Who Can |
+| :-- | :-- |
+| Search and read public events, groups, games and venues | No sign-in needed |
+| Read your own events, groups, friends and collection | Any member |
+| RSVP, and create, edit or cancel events | Any member |
+| Join or leave groups, and answer polls and Schedule Finder | Any member |
+| Bring games, and start, join or leave tables | Any member |
+| Run Roll Call and check people in | Any member |
+| Manage your collection, favorites and folders | Any member |
+| Invite people to events, groups or Schedule Finder | Standard and up |
+| Change group settings, the group homepage, calendar or Meetup settings | Standard and up |
+| Manage a table you lead, or games others brought | Standard and up |
+| Post in forums or event discussions, or send announcements | Pro |
+| Create a group | Pro |
+| Answer friend requests, unfriend or block | Pro |
+| Sync or search BoardGameGeek | Pro |
+| Edit your profile, preferences, notifications or saved places | Pro |
+| Open support cases or feature requests | Pro |
+
+WR-Games' usual plan limits still apply on top, the same as when you do it yourself. Compare plans on [Plans & Billing](/billing/plans).
+
+## Change What an App Can Do
+
+<Steps>
+  <Step title="Open Connected Apps">
+    Go to **Settings → Integrations**. **Connected Apps** lists every AI app you've allowed, when you connected it and how much access it has: **All Access**, or how many groups it has, such as **Access: 3 of 5**.
+  </Step>
+  <Step title="Select Edit Access">
+    Turn groups on or off, then select **Save**. The app picks up the change the next time it uses WR-Games.
+  </Step>
+</Steps>
+
+<Note>
+  Connecting again from the AI app keeps the access it already has. To change what an app can do, use **Edit Access** in Connected Apps.
+</Note>
+
+## Disconnect an App
+
+In **Settings → Integrations → Connected Apps**, select **Disconnect** next to the app, then **Disconnect** again to confirm. The app loses access to your WR-Games account. To use it again, connect it again from the app, and you'll choose its access on **Connect an App** again.
+
+## The App Connected Email
+
+Each time you approve a new AI app, we email you **App Connected | WR-Games**. It shows:
+
+- **App**: the app's name
+- **Connected**: when you connected it, in your own time zone if you've set one, otherwise Eastern time
+- **Access**: **All access**, or the groups you chose
+
+It also lists what the app can never do.
+
+Not every change sends this email:
+
+| What You Did | Email? |
+| :-- | :-- |
+| Approved a new app | Yes |
+| Connected an app again after disconnecting it | Yes |
+| Connected an app again while it still had access | No |
+| Changed an app's access in Connected Apps | No |
+| Disconnected an app | No |
+
+<Warning>
+  **Didn't connect it?** Select **Open Connected Apps** in the email and disconnect the app, then change your password. Email us at [support@wr-games.com](mailto:support@wr-games.com) if you need help.
+</Warning>
+
+## What an AI App Can't Do
+
+These stay on WR-Games, and no AI app can do them for you:
+
+- Delete your account, or change your email, password, phone or sign-in
+- Change your plan or handle payments
+- Read or send direct messages or group chat
+- Send friend requests (on Pro it can answer the ones you get)
+- Give kudos, leave event feedback or write venue reviews (it can read them)
+- Save a quiz result (it can check your answers)
+- Delete a group
+
+Some other features are on WR-Games only, too. If an app can't do something, do it on WR-Games.
+
+## Common Questions
+
+<AccordionGroup>
+  <Accordion title="I connected again, but the app's access didn't change">
+    Connecting again keeps the access the app already has. Change it with **Edit Access** in **Settings → Integrations → Connected Apps**.
+  </Accordion>
+
+  <Accordion title="The app says it can't do something">
+    Check three things: the access groups you gave it, your plan (see What You Need for Each Action above), and your role in the group. If all three allow it and it still can't, the feature may be on WR-Games only.
+  </Accordion>
+
+  <Accordion title={"I see \"This Link Isn't Valid\" or \"We Couldn't Load This Request\""}>
+    The request may have expired. Start the connection again from the app you were using.
+  </Accordion>
+
+  <Accordion title="I see &quot;This App Is Blocked&quot;">
+    WR-Games has blocked that app from connecting to accounts, so the connection can't continue. Your account hasn't changed. An app that's already connected still shows in Connected Apps, and you can disconnect it there.
+  </Accordion>
+</AccordionGroup>
+
+Still need help? [Contact us](/help/contact).
+
+## Keep Going
+
+<Columns cols={2}>
+  <Card title="The WR-Games MCP Server" icon="plug" href="/ai-agents/mcp-server">
+    Add WR-Games to Claude, ChatGPT or another AI app.
+  </Card>
+
+  <Card title="The WR-Games Public API" icon="code" href="/ai-agents/public-api">
+    Build your own tools on WR-Games events, groups, games and venues.
+  </Card>
+</Columns>

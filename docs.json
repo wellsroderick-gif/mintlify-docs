@@ -131,6 +131,14 @@
             ]
           },
           {
+            "group": "AI Apps and Agents",
+            "pages": [
+              "ai-agents/connect-an-ai-app",
+              "ai-agents/mcp-server",
+              "ai-agents/public-api"
+            ]
+          },
+          {
             "group": "Organizer Tools",
             "pages": [
               "features/predictive-attendance",
