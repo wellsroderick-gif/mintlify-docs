@@ -28,7 +28,7 @@ curl "https://wr-games.com/api/v1/events?near=Austin%2C%20TX"
 
 ## Acting as a Member
 
-Everything else, like RSVPs, events, groups and collections, runs as a signed-in member. The member signs in and approves your app on WR-Games' **Connect an App** page, and your app gets an access token to send with each request. Sign-in uses OAuth. Call a member operation without a token and the API answers `401`, with a `WWW-Authenticate` header that points to the sign-in details.
+Everything else, like joining or hosting events, groups and collections, runs as a signed-in member. The member signs in and approves your app on WR-Games' **Connect an App** page, and your app gets an access token to send with each request. Sign-in uses OAuth. Call a member operation without a token and the API answers `401`, with a `WWW-Authenticate` header that points to the sign-in details.
 
 The member stays in control:
 
