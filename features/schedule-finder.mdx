@@ -65,7 +65,9 @@ If you're not signed in, your poll is always **Anyone With the Link**.
   </Step>
 </Steps>
 
-You count as **Yes** on every time you offer, including any you add later.
+You start as **Yes** on every time you offer, including any you add later. While the poll is open, you can change your own answer from the poll's page under **Your Answer**, then select **Save Changes**. You need to be signed in to do this.
+
+If you move a time off Yes, **Can't Make This Time?** suggests removing it from the poll. Choose **Remove Time** to take it off, or **Keep It** to leave it in. Removing it works like removing a time with **Edit**: you confirm first, and choose whether to tell the people who've answered. If it's the poll's only time, **Keep It** is the only choice.
 
 Each poll uses one time zone, shown on the form as **Time Zone**. It starts as yours, and you can change it before you create the poll. Everyone sees the times in the poll's zone, with its short name, like EST or EDT.
 
@@ -76,7 +78,7 @@ Each poll uses one time zone, shown on the form as **Time Zone**. It starts as y
 | **Show Answers to Everyone** | On: everyone sees the best times and who answered. Off: only you see who answered, and everyone else sees just their own answer. |
 | **Pick the Best Time When Answers Close** | When the due date arrives, WR-Games picks the time with the most Yes answers for you. Needs a due date. |
 | **Require Sign-In to Answer** | Only people with an account can answer, so everyone who answers can be notified. Only on **Anyone With the Link** polls. |
-| **Auto RSVP Respondents** | If you make an event from the poll, everyone signed in who said Yes to the picked time goes on it as Going, while there's room. See [Auto RSVP](#auto-rsvp). |
+| **Auto RSVP Respondents** | If you make an event from the poll, everyone signed in who said Yes or Maybe to the picked time is RSVP'd for you, Yes first, while there's room. See [Auto RSVP](#auto-rsvp). |
 
 These four are set when you make the poll. Edit Poll doesn't show them.
 
@@ -92,6 +94,8 @@ You get two links when the poll is ready:
 <Warning>
   Without an account, the poll and both links stop working after 14 days. Select **Sign In to Save This Poll** to keep it on your account, in My Events, with no time limit.
 </Warning>
+
+Opening the manage link doesn't save the poll to your account, even when you're signed in. It's saved only when you choose to: select **Save This Poll** if you're signed in, or **Sign In to Save This Poll** if you're not, and it's saved once you're back.
 
 Once the poll is saved to your account, the manage link only works for you, signed in. Signed out, it shows **Sign In to See This Poll**. Signed in to a different account, it shows **We Couldn't Find This Poll**. You can also find the poll on the **Polls** tab in **My Events**.
 
@@ -182,9 +186,9 @@ With **Pick the Best Time When Answers Close** on, WR-Games picks the best time 
 | If… | What Happens |
 | --- | --- |
 | Every time has passed | The poll closes and you're told to duplicate it with new times (**Every Time Has Passed**, then **Duplicate Poll**) |
-| Nobody else answered | The poll closes, and you get an "Answers are in" notice to pick a time yourself |
+| Nobody else answered | The poll closes, and you get a "No one answered your poll" notice to pick a time yourself or duplicate the poll |
 
-With automatic picking off, the poll closes on its due date and you get the same "Answers are in" notice.
+With automatic picking off, the poll closes on its due date and you get an "Answers are in" notice to pick a time. If nobody else answered, you get "No one answered your poll" instead.
 
 ### When a Time Is Picked
 
@@ -200,6 +204,8 @@ Started the poll without an account? **Schedule It** asks you to sign in first, 
 
 On an **Anyone With the Link** poll, you first choose **Who Can See the Event**: **Public**, **Unlisted** or **Invite-only**. A group poll's event follows the group's settings.
 
+**Invite-only** needs a Pro plan <Badge color="orange">Pro</Badge>. On other plans it shows a **Pro** label and can't be picked. Compare plans on [Plans & Billing](/billing/plans).
+
 What happens to the people who answered depends on Auto RSVP.
 
 ### Auto RSVP
@@ -208,11 +214,11 @@ When you make a poll, **Auto RSVP Respondents** decides whether people who say Y
 
 **With it on:**
 
-- Before anyone answers, the poll tells them: **Auto RSVP is turned on.** If an event is created and they said Yes to the time you pick, they're RSVP'd automatically, as long as there's room.
-- When you make the event, people who said Yes to the picked time go **Going** in the order they answered, until the event is full. After that, they go on the waitlist.
-- People who said **Maybe** go on the waitlist when the event has a capacity.
+- Before anyone answers, the poll tells them: **Auto RSVP is turned on.** If an event is created and they said Yes or Maybe to the time you pick, they're RSVP'd automatically, as long as there's room.
+- When you make the event, everyone who said **Yes** to the picked time goes **Going** first, then everyone who said **Maybe**, each in the order they answered, while there's room. Once the event is full, the rest go on the waitlist in the same order.
+- If the event has no capacity limit, everyone who said Yes or Maybe goes **Going**.
 - Only people who answered while signed in are RSVP'd. Guests see a note that without an account, they can't be.
-- Until you make the event, people who said Yes to the picked time see **No Event Yet** on the poll page.
+- Until you make the event, people who said Yes or Maybe to the picked time see **No Event Yet** on the poll page.
 
 **With it off**, **Schedule It** gives you three choices:
 
