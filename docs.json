@@ -129,7 +129,8 @@
               "features/bgg-sync",
               "features/bgg-collection",
               "features/bga",
-              "features/bg-stats"
+              "features/bg-stats",
+              "features/linking-your-meetup-account"
             ]
           },
           {
