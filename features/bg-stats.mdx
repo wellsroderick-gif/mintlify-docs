@@ -55,6 +55,29 @@ Nothing in the wizard reaches your play history until you commit, so you can bac
   **Start fresh** and **Cancel import** discard your staged plays and every match you selected on that import, and there's no undo. Neither one touches plays already in your history, and neither one forgets the matches you saved on earlier imports.
 </Warning>
 
+## Items You Deleted in BG Stats
+
+If you delete something in BG Stats after importing it, your next import asks what to do with the copy on WR-Games. A card on the **Conflicts** screen lists each play, player, place, and challenge that was deleted, along with players and places you merged into another. It only appears when your backup has something to ask about.
+
+Choose **Keep** or **Delete** for each one. Nothing is removed until you import, and anything you don't answer stays as it is and is asked about again next time.
+
+**Keep** leaves the item as it is, and later imports won't ask about it again. A challenge you edited on WR-Games starts on **Keep**.
+
+**Delete** depends on the item:
+
+| Item | What Delete Does |
+| :-- | :-- |
+| **Play** | Removes it from your plays. |
+| **Player or place no play uses** | Removes it. |
+| **Player or place your plays still use** | Keeps it, and removes only its BG Stats match. The row says how many plays use it, such as **Used in 3 plays**. |
+| **Challenge** | Removes it. |
+
+<Warning>
+  Deleting a play that other people are linked to removes it for them too. Anyone who imported it keeps their own copy.
+</Warning>
+
+Before you import, the **Review** screen lists what will be removed and what's staying because your plays use it. The summary at the end of the import shows the same two lists.
+
 ## Clearing Your BG Stats Data
 
 Two controls clear what the importer remembers about you. Both live in the **Danger zone** in **Settings → Integrations**, just under the import card.
