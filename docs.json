@@ -67,6 +67,7 @@
               "features/rsvp-and-waitlist",
               "features/roll-call",
               "features/ranked-seating",
+              "features/divvy-seating",
               "features/on-the-table",
               "features/start-a-table",
               "features/event-quick-links-and-folding",
