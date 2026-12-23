@@ -74,7 +74,7 @@ A few things to know:
 
 Nothing in the wizard reaches your play history until you commit, so you can back out of any part of it.
 
-**To fix a single match**, open the actions menu (**⋯**) on that row and choose **Reset this row**. The row goes back to unmatched for this import only, and the match you saved on an earlier import is kept, so next time WR-Games recognises that person again. To fix several rows at once, select them, open **Bulk actions**, and choose **Reset**.
+**To fix a single match**, open the actions menu (**⋯**) on that row and choose **Reset this row**. The row goes back to unmatched for this import only, and the match you saved on an earlier import is kept, so next time WR-Games recognises that person again. If you had renamed that player, resetting the row also forgets the new name once you import. To fix several rows at once, select them, open **Bulk actions**, and choose **Reset**.
 
 **To throw out the whole upload**, go back to the BG Stats import page. A saved import gives you **Resume** to pick up where you left off, or **Start fresh** to clear it and upload a different backup. While an import is actively in progress, that second button reads **Cancel import** instead, and the same control sits inside the wizard.
 
@@ -115,15 +115,17 @@ Two controls clear what the importer remembers about you. Both live in the **Dan
 
 ### Reset Mappings
 
-**Reset mappings** forgets who is who: which BG Stats player is which person, which location is which venue or platform, the guest labels you renamed, and the plays you told us to skip. Your next import asks about all of them from scratch.
+**Reset mappings** forgets who is who: which BG Stats player is which person, which location is which venue or platform, which locations you marked private, and the guest labels you renamed. Your next import asks about all of them from scratch, so mark any private locations again then.
 
-Every play you've already imported stays exactly where it is. This one is recoverable: match again on your next import and the memory rebuilds itself.
+Every play you've already imported stays exactly where it is, and any play you deleted stays deleted when you import again. This one is recoverable: match again on your next import and the memory rebuilds itself.
 
 Your challenges stay too. An imported challenge that only counts certain locations shows 0 progress after a reset. To bring its progress back, import again and match those locations.
 
 ### Wipe BG Stats Data
 
 **Wipe BG Stats data** does everything Reset mappings does, and removes every play, challenge, and game note that arrived in WR-Games through a BG Stats import. Plays you logged here yourself stay, and so do your copies of other people's plays. You type `WIPE` to confirm before it runs.
+
+Wiping also forgets which plays you deleted, so importing again brings back any that are still in BG Stats.
 
 Challenges you created on WR-Games stay. A **Cost per Play** challenge shows no progress after a wipe, because its prices come from your BG Stats library. Import again and its progress comes back.
 
@@ -141,8 +143,8 @@ Wiping doesn't pull a shared play out from under the people on it. If you shared
 | :-- | :-- | :-- |
 | **Reset this row** / **Reset** | Inside the import wizard | The match on the rows you picked, for this import only. Your saved match survives. |
 | **Start fresh** / **Cancel import** | BG Stats import page, or inside the wizard | The staged upload: its plays, and every match you selected on it. |
-| **Reset mappings** | Settings → Integrations, Danger zone | Every saved match, for good. Your imported plays stay. |
-| **Wipe BG Stats data** | Settings → Integrations, Danger zone | Every saved match, plus every play, challenge, and game note you imported from BG Stats. |
+| **Reset mappings** | Settings → Integrations, Danger zone | Every saved match, private location setting, and renamed guest label, for good. Your imported plays stay, and plays you deleted stay deleted. |
+| **Wipe BG Stats data** | Settings → Integrations, Danger zone | Every saved match, plus every play, challenge, and game note you imported from BG Stats, and the record of plays you deleted. |
 
 BGG sync keeps its own Reset and Wipe pair in the same Danger zone, and the two sets are independent: clearing your BG Stats data leaves your BGG collection alone, and resetting BGG sync leaves your imported plays alone.
 
