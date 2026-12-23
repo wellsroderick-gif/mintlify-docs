@@ -1,11 +1,13 @@
 ---
 title: "Meetup History on WR-Games"
 sidebarTitle: "Meetup History"
-description: "When a group brings its Meetup history to WR-Games, choose whether your past events go on your profile and what happens with other groups."
+description: "Import your group's past Meetup events and attendance, or choose whether your own Meetup history goes on your profile."
 hidden: true
 ---
 
 When a group brings its Meetup history to WR-Games, its past events come over along with who attended. If you were there, you choose whether that history goes on your profile.
+
+Bringing over your own group's history? Go to [For Organizers: Running the Import](#for-organizers-running-the-import).
 
 ## Adding Your History to Your Profile
 
@@ -36,6 +38,102 @@ The first time you choose **Add to My Profile**, you're also asked what should h
 To take all imported history off your profile, turn on **Hide Imported Meetup History** in **Settings → Privacy & Visibility**. **Events Attended** then counts only events you attended on WR-Games.
 
 This only changes your profile. Your name can still show on the group's past events, to anyone who can see those events.
+
+If you added history that isn't yours, [get in touch](/help/contact).
+
+## For Organizers: Running the Import
+
+Copy your group's past Meetup events, and who attended them, into WR-Games. Nothing changes on Meetup. The Organizer or a Co-Organizer can run the import once the group is [claimed](/groups/claim-your-group-listing).
+
+<Tip>
+  **Turn on Meetup sync first, then import your history once.** After that, sync keeps your events up to date. See [Meetup Integration](/groups/meetup-integration).
+</Tip>
+
+### Getting Your Files From Meetup
+
+Both files are in your Meetup group's data export, which only the group's organizer on Meetup can request. Unzip the export and look for:
+
+| File | What's in It |
+| :-- | :-- |
+| `group_members.csv` | One row for each Meetup member |
+| `group_attendance.csv` | One row for each member at each past event |
+
+Use two files from the same export. Each can be up to 5 MB and 20,000 rows. Meetup's export keeps about two years of events, so older ones aren't included.
+
+### Importing Your History
+
+<Steps>
+  <Step title="Start the Import">
+    Go to **Group Manage → Features** and open the **Meetup Integration** card. Under **History**, select **Start Import**.
+  </Step>
+  <Step title="Upload Both Files">
+    Add `group_members.csv` and `group_attendance.csv`.
+  </Step>
+  <Step title="Link Your Members">
+    On **Members**, match people from Meetup to members of your group. See [Linking Your Members](#linking-your-members).
+  </Step>
+  <Step title="Invite People Who Aren't Here Yet">
+    If you see **Emails**, add an address for anyone you'd like to invite to the group. You can skip this and invite them later.
+  </Step>
+  <Step title="Check Your Events">
+    On **Events**, fix any wrong times and leave out events you don't want. See [Checking Your Events](#checking-your-events).
+  </Step>
+  <Step title="Choose Who Counts as Attended">
+    You'll see **Attendance** if some people said yes on Meetup but were never checked in. See [Counting RSVPs](#counting-rsvps).
+  </Step>
+  <Step title="Choose Titles">
+    If your members had titles on Meetup, pick which ones to bring over. See [Bringing Over Member Titles](#for-organizers-bringing-over-member-titles).
+  </Step>
+  <Step title="Review and Import">
+    Check the totals, then select **Import History**.
+  </Step>
+</Steps>
+
+Need a break? Select **Save & exit**, then **Resume Import** when you're back. A group has one import at a time, so if a Co-Organizer already started one, you'll continue theirs.
+
+Imported attendance doesn't change anyone's reputation points, achievements or Trust Score.
+
+### Linking Your Members
+
+You can link someone from Meetup only to a person who's in your group on WR-Games now. Select **Choose Member**, pick them, then choose how to link:
+
+| Your Choice | What Happens |
+| :-- | :-- |
+| **Link Meetup to Their Account** | They're asked whether to add the history to their profile. The button shows their name |
+| **Link Only in This Group** | Their attendance is linked in your group. They aren't asked, and nothing goes on their profile |
+| Leave them **Pending** | They're kept on your **Meetup Roster**, and their name shows on the events they attended |
+| **Exclude** | Their attendance isn't imported |
+
+You can change or remove a link until the member says yes. After that, it's permanent.
+
+If you see **We Think This Is You**, select **Link Me** to link your own history.
+
+### Checking Your Events
+
+Times use your group's timezone. When Meetup doesn't say AM or PM, we read the time as PM, and 12:00 as noon. Select **AM** or **PM** on an event to change it.
+
+To leave an event out, select **Exclude**. To leave out several, select them, then open **Bulk Actions** and choose **Exclude Selected**. Excluded events and their attendance aren't imported, and they stay out of later imports until you select **Include**. Anything already on WR-Games stays there.
+
+Events that synced from Meetup, or that haven't happened yet, are skipped for you.
+
+Imported events show your group's cover image.
+
+### Counting RSVPs
+
+If people said yes on Meetup but nobody checked them in, you decide whether they count.
+
+| Your Choice | What Happens |
+| :-- | :-- |
+| **Count Them as Attended** | They show on each event's **Attended** list, and the event counts in **Events Attended** for members who added your group's history to their profile |
+| **Don't Count Them** | Only people who were checked in count |
+
+Your answer applies to all of your group's Meetup history, including earlier imports.
+
+### Importing Again
+
+Once your Meetup events are syncing, import again only to bring in new members. Nothing is added twice.
+
+If an event from an earlier import is different in your new files, **Review** lists it under **Events That Differ**. It stays on **Keep WR-Games** unless you choose **Update From This File**.
 
 ## For Organizers: Bringing Over Member Titles
 
@@ -68,6 +166,14 @@ The **Review** step counts what will change. Select **Show Title Details** to se
 
   <Card title="Meetup Integration" icon="refresh-cw" href="/groups/meetup-integration">
     Keep a group's Meetup events in sync with WR-Games.
+  </Card>
+
+  <Card title="Import a Meetup Group" icon="download" href="/groups/import-from-meetup">
+    Bring an existing Meetup group into WR-Games.
+  </Card>
+
+  <Card title="Link Your Meetup Account" icon="link" href="/features/linking-your-meetup-account">
+    Find groups you were in on Meetup.
   </Card>
 </Columns>
 
