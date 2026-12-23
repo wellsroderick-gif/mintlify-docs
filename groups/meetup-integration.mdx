@@ -43,11 +43,20 @@ The mode you choose determines where RSVPs live and what attendees see.
 
 ## Sync Cadence
 
-Synced events update on their own, about every 15 minutes: an event's title, time and description stay current without you doing anything. Changed something on Meetup and don't see it here yet, like an event you cancelled but left listed? Select **Refresh from Meetup** (below).
+Synced events update on their own, about every 15 minutes. A few changes take longer, or wait for you to select **Refresh from Meetup** (below).
+
+| What You Did on Meetup | When WR-Games Updates |
+| :-- | :-- |
+| Changed the title, time or description | In about 15 minutes |
+| Deleted an event | In about 15 minutes |
+| Cancelled an event but left it listed | At a check 24 hours or 3 hours before it starts, or right away when you refresh |
+| Changed the cover photo, venue or map pin | When you refresh |
+
+What happens to a cancelled or deleted event depends on your [Auto-Cancel setting](#auto-cancel-meetup-synced-events).
 
 ## Refresh From Meetup
 
-The **Refresh from Meetup** button on the **Meetup Integration** card pulls the latest events, RSVPs and details from Meetup right away. Use it when you’ve updated something on Meetup and don’t want to wait for the next automatic sync.
+The **Refresh from Meetup** button on the **Meetup Integration** card pulls the latest events, RSVPs and details from Meetup right away. Use it when you’ve updated something on Meetup and don’t want to wait. If you cancelled an event but left it listed on Meetup, refresh to update it here without waiting for the check before it starts.
 
 - **Cooldown:** 60 seconds between refreshes.
 - **Cover image:** Overwrites a Meetup-sourced cover with whatever is current on Meetup. If you’ve uploaded your own cover through WR-Games, it is never overwritten.
@@ -169,6 +178,8 @@ When an event is cancelled or deleted on Meetup, WR-Games cancels its synced cop
 
 It only ever touches events that came from Meetup. Events you create on WR-Games are never affected.
 
+If you cancel an event but leave it listed on Meetup, we cancel it here at our check 24 hours or 3 hours before it starts. To update it sooner, select **Refresh from Meetup**.
+
 <Tabs>
   <Tab title="Auto-Cancel On">
     When Meetup cancels or removes an event, the synced copy is cancelled here and its guests are told.
@@ -178,7 +189,7 @@ It only ever touches events that came from Meetup. Events you create on WR-Games
   </Tab>
 </Tabs>
 
-Turn it back on and any synced events already cancelled or deleted on Meetup are cancelled here at the next sync, and their guests are told.
+Turn it back on and any synced events you've deleted on Meetup are cancelled here at the next sync, and their guests are told. For events you cancelled but left listed, select **Refresh from Meetup**.
 
 A kept event still changes a little: its **Attending via Meetup** list empties once Meetup drops the event, and in link-out it still shows **RSVP on Meetup**.
 
@@ -244,7 +255,7 @@ Members don’t configure anything. Here’s how mirrored events appear to them.
 
 **“Attending via Meetup” list**, shown on every mirror in both modes. It includes a last-synced timestamp and a note that guest counts may be lower than on Meetup. We aren't able to fix that right now.
 
-**Auto-cancel:** A mirror is cancelled when its event is cancelled or removed on Meetup, unless the group has turned Auto-Cancel off.
+**Auto-cancel:** A mirror is cancelled when its event is cancelled or removed on Meetup, unless the group has turned Auto-Cancel off. If the event is cancelled but still listed on Meetup, it may not show as cancelled here until the day before it starts.
 
 **Sync note:** Mirror detail pages display “Event details sync automatically from Meetup.” so members know edits happen on the Meetup side.
 
