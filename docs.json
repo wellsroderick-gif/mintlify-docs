@@ -91,7 +91,8 @@
               "groups/group-activity-policy",
               "features/adding-games",
               "groups/group-settings-overview",
-              "groups/lending-games"
+              "groups/lending-games",
+              "groups/pre-register-for-a-group"
             ]
           },
           {
