@@ -86,6 +86,7 @@
               "groups/meetup-integration",
               "groups/group-calendar-custom-entries",
               "groups/import-from-meetup",
+              "features/importing-meetup-history",
               "groups/claim-your-group-listing",
               "groups/leadership-transfers",
               "groups/group-activity-policy",
