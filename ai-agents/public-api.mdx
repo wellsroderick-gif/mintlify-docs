@@ -1,48 +1,270 @@
 ---
 title: "The WR-Games Public API"
-description: "Search and read WR-Games events, groups, games and venues from your own code, and act as a member once they sign in."
+description: "Make your first request, search events, groups and venues near a place, sign a member in, and handle errors and limits."
 sidebarTitle: "Public API"
-keywords: ["API", "OpenAPI", "developer", "REST", "AI", "agent"]
+keywords:
+  - "API"
+  - "OpenAPI"
+  - "developer"
+  - "REST"
+  - "OAuth"
+  - "AI"
+  - "agent"
 ---
 
-The WR-Games public API lets your own code search and read events, groups, games and venues, and, once a member signs in, act as that member. It offers the same actions as the [WR-Games MCP Server](/ai-agents/mcp-server), so anything an AI app can do through WR-Games, your code can do too.
+Use the WR-Games public API to search events, groups and venues from your own code and, once a member signs in, act as that member. It offers the same actions as the [WR-Games MCP Server](/ai-agents/mcp-server).
 
-## Addresses
+<Warning>
+  Commercial use of the public API is not authorized at this time.
+</Warning>
 
 | What | Address |
 | :-- | :-- |
 | Base address | `https://wr-games.com/api/v1` |
 | OpenAPI document | `https://wr-games.com/api/v1/openapi.json` |
 
-The OpenAPI document lists every operation, its parameters and what it returns. Point your API tool or code generator at it to get started.
+The OpenAPI document lists every operation, its inputs and what it returns. You can load it into an API tool or code generator.
 
-## Without Signing In
+## Make Your First Request
 
-Searching and reading public events, groups, games and venues works without signing in. You get the same details a signed-out visitor sees on WR-Games, nothing more. Private and hidden groups, and invite-only events, don't show up.
+You don't need an account or a key to search. This finds two events near Austin:
 
-For example, to find events near Austin:
+<CodeGroup>
 
-```bash
-curl "https://wr-games.com/api/v1/events?near=Austin%2C%20TX"
+```bash curl
+curl "https://wr-games.com/api/v1/events?near=Austin%2C%20TX&limit=2"
 ```
 
-## Acting as a Member
+```javascript JavaScript
+const url = new URL("https://wr-games.com/api/v1/events");
+url.searchParams.set("near", "Austin, TX");
+url.searchParams.set("limit", "2");
 
-Everything else, like joining or hosting events, groups and collections, runs as a signed-in member. The member signs in and approves your app on WR-Games' **Connect an App** page, and your app gets an access token to send with each request. Sign-in uses OAuth. Call a member operation without a token and the API answers `401`, with a `WWW-Authenticate` header that points to the sign-in details.
+const response = await fetch(url);
+const { data } = await response.json();
 
-The member stays in control:
+for (const event of data) {
+  console.log(event.title, event.start_at, event.url);
+}
+```
 
-- Your app can use only the access groups the member allowed and what their plan includes. See [Connect an AI App](/ai-agents/connect-an-ai-app).
+</CodeGroup>
+
+Call the API from your server or a script. A browser blocks calls made from another website's page.
+
+Results come back in `data`, with the place you searched in `center`. This sample is shortened to one event and its main fields:
+
+```json
+{
+  "data": [
+    {
+      "slug": "friday-board-game-night",
+      "url": "https://wr-games.com/events/friday-board-game-night",
+      "title": "Friday Board Game Night",
+      "start_at": "2027-01-09T00:00:00+00:00",
+      "end_at": "2027-01-09T04:00:00+00:00",
+      "timezone": "America/Chicago",
+      "is_online": false,
+      "city": "Austin, TX",
+      "place_name": "The Corner Game Shop",
+      "rsvp_count": 8,
+      "max_capacity": 20,
+      "distance_miles": 4.3
+    }
+  ],
+  "center": { "lat": 30.2672, "lng": -97.7431, "label": "Austin, TX" },
+  "radius_miles": 25
+}
+```
+
+`start_at` and `end_at` are in UTC. Use `timezone` to show the event's local time.
+
+## Search Near a Place
+
+Every search needs a place in the US. Send `near`, or send `lat` and `lng` together, but not both.
+
+| Search | Address |
+| :-- | :-- |
+| Events | `/events` |
+| Groups | `/groups` |
+| Venues | `/venues` |
+
+All three take the same inputs:
+
+| Input | What to Send |
+| :-- | :-- |
+| `near` | A major US city as `City, ST`, or a 5-digit ZIP code |
+| `lat` and `lng` | A point on the map, as two numbers |
+| `radius_miles` | How far to look, from 1 to 100. The default is 25. |
+| `limit` | How many results to return, from 1 to 50. The default is 20. |
+
+Event search also takes `game_id`, which finds events for one game. It's the `id` inside an event's `game`, such as `bgg-13`.
+
+You can't filter by date or load a second page yet. To see more results, raise `limit` or search a smaller area.
+
+<CodeGroup>
+
+```bash ZIP Code
+curl "https://wr-games.com/api/v1/events?near=78701&radius_miles=10"
+```
+
+```bash Map Point
+curl "https://wr-games.com/api/v1/events?lat=30.2672&lng=-97.7431&radius_miles=10"
+```
+
+```bash Groups
+curl "https://wr-games.com/api/v1/groups?near=Austin%2C%20TX"
+```
+
+```bash Venues
+curl "https://wr-games.com/api/v1/venues?near=Washington%2C%20DC"
+```
+
+</CodeGroup>
+
+If nothing matches, `data` is an empty list.
+
+### Get the Details
+
+Every result has a `slug`. Add it to the search address to get the full details, such as an event's description or a venue's opening hours. This one reads a venue:
+
+```bash
+curl "https://wr-games.com/api/v1/venues/red-bear-brewing-co"
+```
+
+### What You'll See
+
+Without signing in, you get the same details a signed-out visitor sees on WR-Games. Private and hidden groups, and invite-only events, don't show up. For an online event you get the platform, never the join link.
+
+A group with a `claim_status` of `unclaimed` is a Meetup listing, so members can't join it on WR-Games.
+
+## Sign a Member In
+
+Joining events, hosting, managing groups and reading a member's own information all need that member to sign in and approve your app. Sign-in uses OAuth 2.1 with PKCE, so most OAuth libraries can handle these steps for you.
+
+<Steps>
+  <Step title="Look Up the Sign-In Addresses">
+    Read them from WR-Games each time instead of saving them in your code. You need `registration_endpoint`, `authorization_endpoint` and `token_endpoint`.
+
+    ```bash
+    curl "https://wr-games.com/.well-known/oauth-authorization-server"
+    ```
+  </Step>
+  <Step title="Register Your App">
+    Send this once to the `registration_endpoint`, with your own app name and return address. Keep the `client_id` you get back.
+
+    ```bash
+    curl -X POST "$REGISTRATION_ENDPOINT" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "client_name": "My Game Night App",
+        "redirect_uris": ["https://example.com/callback"],
+        "token_endpoint_auth_method": "none",
+        "grant_types": ["authorization_code", "refresh_token"],
+        "response_types": ["code"]
+      }'
+    ```
+
+    If no member connects within 7 days, the registration is deleted and you'll need to register again.
+  </Step>
+  <Step title="Send the Member to WR-Games">
+    Make a new PKCE verifier and `state` for each sign-in, keep both, then open the address this builds. The member picks what your app can do on **Connect an App** and selects **Allow Access**.
+
+    ```javascript
+    import { createHash, randomBytes } from "node:crypto";
+    
+    const verifier = randomBytes(32).toString("base64url");
+    const challenge = createHash("sha256").update(verifier).digest("base64url");
+    const state = randomBytes(16).toString("base64url");
+    
+    const url = new URL(authorizationEndpoint);
+    url.search = new URLSearchParams({
+      response_type: "code",
+      client_id: clientId,
+      redirect_uri: "https://example.com/callback",
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      scope: "openid email profile",
+      state,
+    });
+    ```
+  </Step>
+  <Step title="Exchange the Code for a Token">
+    The member comes back to your return address with `code` and `state`. Check that `state` matches the one you kept, then send the code to the `token_endpoint`.
+
+    ```bash
+    curl -X POST "$TOKEN_ENDPOINT" \
+      -d grant_type=authorization_code \
+      -d client_id="$CLIENT_ID" \
+      -d code="$CODE" \
+      -d code_verifier="$VERIFIER" \
+      --data-urlencode "redirect_uri=https://example.com/callback"
+    ```
+
+    You get an `access_token` and a `refresh_token`.
+  </Step>
+  <Step title="Check That It Worked">
+    Send the access token with each request. This one returns the member's display name and profile page.
+
+    ```bash
+    curl "https://wr-games.com/api/v1/me" \
+      -H "Authorization: Bearer $ACCESS_TOKEN"
+    ```
+  </Step>
+</Steps>
+
+An access token lasts about an hour. Read `expires_in` in the token answer for the exact time. To get a new one, send `grant_type=refresh_token`, your `client_id` and the `refresh_token` to the same `token_endpoint`, and keep the new refresh token if you get one.
+
+### RSVP for a Member
+
+This RSVPs the signed-in member to an event. Use an event's `slug` from your search.
+
+```bash
+curl -X POST "https://wr-games.com/api/v1/events/$EVENT_SLUG/rsvp?guest_count=0" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Idempotency-Key: $UNIQUE_KEY"
+```
+
+`rsvp_status` in the answer is `going`, or `waitlisted` if the event is full.
+
+Requests that add something, such as an RSVP, need an `Idempotency-Key`. It's a unique value you make up for each new action. If a request times out, send it again with the same key. For 24 hours you'll get the first answer back instead of a second RSVP.
+
+### What the Member Controls
+
+- Your app can use only the access the member allowed and what their plan includes. See [Connect an AI App](/ai-agents/connect-an-ai-app).
 - It never sees or does more than the member can on WR-Games.
 - The member can change its access or disconnect it in **Settings → Integrations → Connected Apps**.
 
-## Beta
+## Handle Errors
 
-Every operation is in beta, so details can change.
+Every error has the same three parts. Use `code` in your program, and read `message` and `hint` to see what to fix.
 
-## Limits
+```json
+{
+  "code": "place_not_found",
+  "message": "We could not place that location.",
+  "hint": "Send a 5-digit US ZIP code, a major US city as \"City, ST\", or lat and lng."
+}
+```
 
-There's a limit on how often you can call the API. Signed out, it counts per visitor address. Signed in, it counts for the member, by their plan.
+| Status | Code | What to Do |
+| :-- | :-- | :-- |
+| `400` | `invalid_request` | Fix the input named in `message` |
+| `400` | `place_not_found` | Send a ZIP code, a larger city, or `lat` and `lng` |
+| `400` | `idempotency_key_required` | Add an `Idempotency-Key` header |
+| `401` | `unauthorized` | Ask the member to sign in |
+| `401` | `session_ended` | Ask the member to sign in again |
+| `403` | `plan_required` | Tell the member the action needs a higher plan |
+| `403` | `operation_not_granted` | Ask the member to turn on that access in Connected Apps |
+| `404` | `not_found` | Search again and use the `slug` from the result |
+| `409` | `idempotency_in_progress` | Wait a moment, then send the same request again |
+| `422` | `idempotency_key_reused` | Use a new key for a different request |
+| `429` | `rate_limited` | Wait the number of seconds in the `Retry-After` header |
+| `500` | `internal_error` | Try again in a little while |
+
+## Stay Within the Limits
+
+Signed out, requests count per visitor address. Signed in, they count for the member, by their plan.
 
 | Who's Calling | Limit |
 | :-- | :-- |
@@ -53,7 +275,11 @@ There's a limit on how often you can call the API. Signed out, it counts per vis
 
 These limits can change. The `RateLimit` headers on each answer show your current limit and how much room you have left.
 
-When you go over, the API answers `429` with a `Retry-After` header that says how many seconds to wait.
+If your app shows the same search to many people, keep the answer for a few minutes instead of asking again for each person.
+
+## Beta and Versions
+
+Every operation is in beta, so details can change. The `v1` in the address is the version. Ignore any fields you don't recognize, because new ones can be added.
 
 ## What It Can't Do
 
