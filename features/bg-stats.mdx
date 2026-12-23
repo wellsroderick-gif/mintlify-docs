@@ -69,12 +69,16 @@ Two controls clear what the importer remembers about you. Both live in the **Dan
 
 Every play you've already imported stays exactly where it is. This one is recoverable: match again on your next import and the memory rebuilds itself.
 
+Your challenges stay too. An imported challenge that only counts certain locations shows 0 progress after a reset. To bring its progress back, import again and match those locations.
+
 ### Wipe BG Stats Data
 
-**Wipe BG Stats data** does everything Reset mappings does, and removes every play that arrived in WR-Games through a BG Stats import. Plays you logged here yourself stay, and so do your copies of other people's plays. You type `WIPE` to confirm before it runs.
+**Wipe BG Stats data** does everything Reset mappings does, and removes every play, challenge, and game note that arrived in WR-Games through a BG Stats import. Plays you logged here yourself stay, and so do your copies of other people's plays. You type `WIPE` to confirm before it runs.
+
+Challenges you created on WR-Games stay. A **Cost per Play** challenge shows no progress after a wipe, because its prices come from your BG Stats library. Import again and its progress comes back.
 
 <Danger>
-  Wiping can't be undone. If you want those plays back afterwards, you'll need to import your backup again.
+  Wiping can't be undone. If you want your imported plays and challenges back afterwards, you'll need to import your backup again.
 </Danger>
 
 ### Plays You Shared With Other People
@@ -88,7 +92,7 @@ Wiping doesn't pull a shared play out from under the people on it. If you shared
 | **Reset this row** / **Reset** | Inside the import wizard | The match on the rows you picked, for this import only. Your saved match survives. |
 | **Start fresh** / **Cancel import** | BG Stats import page, or inside the wizard | The staged upload: its plays, and every match you selected on it. |
 | **Reset mappings** | Settings → Integrations, Danger zone | Every saved match, for good. Your imported plays stay. |
-| **Wipe BG Stats data** | Settings → Integrations, Danger zone | Every saved match, plus every play you imported from BG Stats. |
+| **Wipe BG Stats data** | Settings → Integrations, Danger zone | Every saved match, plus every play, challenge, and game note you imported from BG Stats. |
 
 BGG sync keeps its own Reset and Wipe pair in the same Danger zone, and the two sets are independent: clearing your BG Stats data leaves your BGG collection alone, and resetting BGG sync leaves your imported plays alone.
 
