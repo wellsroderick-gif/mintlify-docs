@@ -51,14 +51,28 @@ Copy your group's past Meetup events, and who attended them, into WR-Games. Noth
 
 ### Getting Your Files From Meetup
 
-Both files are in your Meetup group's data export, which only the group's organizer on Meetup can request. Unzip the export and look for:
+You need two files from your group's **Members** page on Meetup. Only the group's organizer on Meetup can get them.
 
-| File | What's in It |
+<Steps>
+  <Step title="Open Your Members Page">
+    On Meetup, open your group and go to **Members**. Look for **Organizer Tools**.
+  </Step>
+  <Step title="Download Your Members">
+    Select **Download member list**.
+  </Step>
+  <Step title="Download Your Attendance">
+    Select **Download attendance data**, then **Last 2 years** to bring over the most history. Older events aren't included.
+  </Step>
+</Steps>
+
+Check that you have both files. Your group's name comes first in each file name, and the ending tells you which one it is:
+
+| File Name Ends With | What's in It |
 | :-- | :-- |
 | `group_members.csv` | One row for each Meetup member |
 | `group_attendance.csv` | One row for each member at each past event |
 
-Use two files from the same export. Each can be up to 5 MB and 20,000 rows. Meetup's export keeps about two years of events, so older ones aren't included.
+Download both at the same time, from the same group. Each can be up to 5 MB and 20,000 rows.
 
 ### Importing Your History
 
