@@ -119,6 +119,7 @@
               "features/play-logging",
               "plays/players-and-places",
               "plays/challenges",
+              "plays/using-challenges",
               "features/game-collection",
               "features/game-picker",
               "features/game-filters",
