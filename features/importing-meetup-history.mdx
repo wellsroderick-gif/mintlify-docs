@@ -1,8 +1,8 @@
 ---
 title: "Meetup History on WR-Games"
 sidebarTitle: "Meetup History"
-description: "Import your group's past Meetup events and attendance, or choose whether your own Meetup history goes on your profile."
-hidden: true
+description: "Import your group's past Meetup events and attendance, invite people from your Meetup Roster, or choose whether your own Meetup history goes on your profile."
+hidden: false
 ---
 
 When a group brings its Meetup history to WR-Games, its past events come over along with who attended. If you were there, you choose whether that history goes on your profile.
@@ -11,7 +11,7 @@ Bringing over your own group's history? Go to [For Organizers: Running the Impor
 
 ## Adding Your History to Your Profile
 
-When an organizer links your Meetup history to your account, you get notified. Open the notification, or the group's page, and you'll see **Claim Your Meetup History** with some of the events you were at.
+When an organizer links your Meetup history to your account, you get notified. Open the notification, or the group's page, and you'll see **Claim Your Meetup History**. It names the organizer who imported the history and shows the year you joined the Meetup group, with up to three of the events you were at. If there are more, it says how many.
 
 | Your Answer | What Happens |
 | :-- | :-- |
@@ -20,6 +20,8 @@ When an organizer links your Meetup history to your account, you get notified. O
 | **That's Not Me** | The organizer is told the history isn't yours, and keeps or removes the link. Nothing goes on your profile |
 
 You're only asked once for each group, so check the events before you answer. Not ready? Close it, and it's there the next time you open the group's page.
+
+**Not in the group yet?** An organizer can send you an invitation instead. The invitation page shows **Invited by** with the organizer's name, and how many of the group's events you attended. When you join from it, that history goes on your profile, so you aren't asked again.
 
 ## When Other Groups Import Your Meetup History
 
@@ -43,7 +45,7 @@ If you added history that isn't yours, [get in touch](/help/contact).
 
 ## For Organizers: Running the Import
 
-Copy your group's past Meetup events, and who attended them, into WR-Games. Nothing changes on Meetup. The Organizer or a Co-Organizer can run the import once the group is [claimed](/groups/claim-your-group-listing).
+Copy your group's past Meetup events, and who attended them, into WR-Games. Nothing changes on Meetup. The Organizer or a Co-Organizer can run the import. If your Meetup group is listed on WR-Games but nobody runs it here yet, [claim it](/groups/claim-your-group-listing) first.
 
 <Tip>
   **Turn on Meetup sync first, then import your history once.** After that, sync keeps your events up to date. See [Meetup Integration](/groups/meetup-integration).
@@ -87,7 +89,7 @@ Download both at the same time, from the same group. Each can be up to 5 MB and 
     On **Members**, match people from Meetup to members of your group. See [Linking Your Members](#linking-your-members).
   </Step>
   <Step title="Invite People Who Aren't Here Yet">
-    If you see **Emails**, add an address for anyone you'd like to invite to the group. You can skip this and invite them later.
+    If you see **Emails**, add an address for anyone you'd like to invite to the group. You can skip this and invite them later from your [Meetup Roster](#for-organizers-using-the-meetup-roster).
   </Step>
   <Step title="Check Your Events">
     On **Events**, fix any wrong times and leave out events you don't want. See [Checking Your Events](#checking-your-events).
@@ -172,6 +174,55 @@ If a Meetup title is marked **Over 50 Characters**, shorten it with **Edit Title
 ### Checking Titles Before You Import
 
 The **Review** step counts what will change. Select **Show Title Details** to see each member's title. You can still edit any title on the **Members** tab after the import.
+
+## For Organizers: Using the Meetup Roster
+
+After your first import, **Group Manage** has a **Meetup Roster** tab. It lists the people you brought over from Meetup, so you can invite anyone who isn't in your group yet and see whose history is linked.
+
+Anyone who can manage the group's settings can open it. Inviting people takes the **Invite Members** permission, and only the Organizer or a Co-Organizer can link people or delete them from the import.
+
+### Inviting People From the Roster
+
+On the **Not Invited** tab, select **Invite** beside someone's name, then choose what to do:
+
+| Your Choice | What Happens |
+| :-- | :-- |
+| **Invite by Email** | We send one invitation to the address you type |
+| **Share an Invite Link** | You get a link to send them yourself. It works once, for one person, and doesn't count toward your invitation limits |
+| **Link Meetup to an Account** | For someone who's already in your group. They're asked whether to add the history to their profile |
+| **Keep for History Only** | They aren't invited. Their name stays on the events they attended |
+| **Delete From Import** | They're removed from the roster and from the events they attended. A later import won't add them back |
+
+If your group reaches its invitation limit, the invitations left over show **Invite Queued** and go out as room frees up.
+
+### Checking a Possible Match
+
+**Possible Match** means someone from Meetup might already be in your group.
+
+- **If it's them,** select **Review Match** to link them.
+- **If it isn't,** open the **⋮** menu and select **Not the Same Person**. We won't suggest that member for them again, even after another import. You can still link them yourself.
+
+You may also see **Not the Same Person** on the **Members** step while you're importing. It does the same thing.
+
+### What Each Status Means
+
+| Status | What It Means |
+| :-- | :-- |
+| **Invite Sent** or **Link Shared** | They have an invitation and haven't joined yet |
+| **Waiting to Confirm** | You linked them, and they haven't answered yet. **Cancel Request** stops asking and keeps the link in your group only |
+| **Linked in This Group** | Their attendance is linked in your group, and it isn't on their profile |
+| **Linked to Account** | The history is on their profile, and the link is permanent |
+| **Reported: Not Them** | They told you the history isn't theirs. Choose **Keep Link** or **Unlink** |
+| **Self-Reported** | A member says this history is theirs. Select **Review**, then **Confirm and Link** or **Decline** |
+| **History Only** | You chose not to invite them. The line below shows who decided and when, like **Kept by Sarah, Dec 12**. If that person has left the group, you see only the date |
+
+### After You Import Again
+
+The roster shows **Import Finished** with the date, how many people were added, and how many were already there. Nobody is added twice, and anyone already linked stays linked.
+
+### Hiding the Roster
+
+To hide the tab, go to **Group Manage → Features**, open the **Meetup Integration** card and turn off **Show the Meetup Roster Tab** under **History**. It turns back on each time you import.
 
 <Columns cols={2}>
   <Card title="Privacy Settings" icon="lock" href="/help/privacy-settings">
