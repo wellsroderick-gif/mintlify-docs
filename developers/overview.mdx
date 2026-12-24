@@ -1,0 +1,26 @@
+---
+title: "Developers"
+sidebarTitle: "Overview"
+description: "Integrate with WR-Games using the public REST API, the MCP server, or an OAuth-connected AI app."
+---
+
+The **Developers** tab collects integration docs for builders: the [WR-Games MCP Server](/ai-agents/mcp-server), the [public REST API](/ai-agents/public-api), and a generated reference for every operation in the live OpenAPI document.
+
+<Info>
+  Building for regular members who connect an AI app from their profile? Start with [Connect an AI App](/ai-agents/connect-an-ai-app) and [What AI Apps and the API Can Do](/ai-agents/what-apps-can-do) under **Features**.
+</Info>
+
+<Warning>
+  Commercial use of the public API is not authorized at this time. Access uses a member's OAuth token, not a separate API key product.
+</Warning>
+
+## Where to start
+
+| Goal | Page |
+| :-- | :-- |
+| Tools and agents that speak MCP | [MCP Server](/ai-agents/mcp-server) |
+| HTTP clients and code generators | [Public API](/ai-agents/public-api) |
+| Every operation, request shape, and response | **API reference** (sidebar) |
+| Member-facing AI app capabilities | [What AI Apps and the API Can Do](/ai-agents/what-apps-can-do) |
+
+The canonical OpenAPI document is `https://wr-games.com/api/v1/openapi.json`. The help center vendors a copy under `openapi/wr-games-public-api-v1.json` so CI and deploys stay reproducible; WR-Games release automation refreshes that copy after each production release.
