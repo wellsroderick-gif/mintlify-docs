@@ -117,6 +117,7 @@
             "pages": [
               "features/discovering-events",
               "features/play-logging",
+              "plays/my-plays-filters",
               "plays/players-and-places",
               "plays/challenges",
               "plays/using-challenges",
