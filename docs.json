@@ -117,6 +117,7 @@
               "features/discovering-events",
               "features/play-logging",
               "plays/players-and-places",
+              "plays/challenges",
               "features/game-collection",
               "features/game-picker",
               "features/game-filters",
