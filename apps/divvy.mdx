@@ -44,13 +44,15 @@ When the host opens the preference round, mark each game.
 | Your Pick | What It Means |
 | :-- | :-- |
 | **Want** | You'd like to play it. Use the arrows to put these games in order. |
-| **Maybe** | You'd play it as a last resort. |
+| **Maybe** | You'd play it as a last resort. Divvy can add you to a table that's already going ahead, but a Maybe doesn't help a game open. |
 | **No** | Divvy won't seat you at it. |
 | Left unmarked | Divvy won't seat you at it, unless you choose **I'm Flexible**. |
 
 Select **Done** when you've finished.
 
 **I'm Flexible** means you can be seated at any game you didn't mark **No**. It also covers you if you haven't ranked as many games as the host asked for.
+
+If you select **Done** without marking any games, that counts as **I'm Flexible** too. If you don't answer at all, Divvy won't seat you, and the host will need to place you.
 
 ### Games You Brought
 
@@ -60,7 +62,9 @@ Your own game starts at the bottom of your ranking. Move it up if you'd like to 
 
 ### Teaching a Game
 
-Turn on **I can teach this** under a game you've ranked if you can explain the rules to the table. It shows when the person who brought the game lets others teach it.
+When you add a game, **Anyone can teach this** starts out selected. Clear it if you want to be the only one who teaches your game. The game then shows an **Owner teaches** badge, and it can only open if you're seated at it.
+
+For other people's games, turn on **I can teach this** under a game you've ranked if you can explain the rules to the table. It shows when the person who brought the game lets others teach it.
 
 ## Changing the Tables
 
@@ -86,6 +90,13 @@ The results tell you when one of these is the reason:
 
 - **It doesn't fit your table sizes.** The game's player count is outside the minimum or maximum in **Session Settings**. Go back to setup to change them.
 - **Its only teacher is at another table.** Place the teacher at that game, then select **Replan Around My Placements**. You can also ask whether someone else can teach it.
+
+If the results don't give a reason, it's usually one of these:
+
+- **Too few players could be seated there.** Only players who marked it **Want** or chose **I'm Flexible** help it reach its minimum. Some of them may be at a game they ranked higher.
+- **Nobody was free to teach it.** Everyone who can teach it may be at another table.
+
+To run the game anyway, add players to it yourself, then select **Replan Around My Placements**.
 
 <Columns cols={2}>
   <Card title="Schedule Finder" icon="calendar-search" href="/features/schedule-finder">
