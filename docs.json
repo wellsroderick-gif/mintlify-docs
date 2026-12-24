@@ -116,10 +116,10 @@
             "group": "Player Tools",
             "pages": [
               "features/discovering-events",
+              "plays/insights-filters",
               "features/play-logging",
               "plays/players-and-places",
               "plays/challenges",
-              "plays/insights-filters",
               "features/game-collection",
               "features/game-picker",
               "features/game-filters",
