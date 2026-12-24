@@ -116,6 +116,7 @@
             "group": "Player Tools",
             "pages": [
               "features/discovering-events",
+              "plays/insights-filters",
               "features/play-logging",
               "plays/my-plays-filters",
               "plays/players-and-places",
