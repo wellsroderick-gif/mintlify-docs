@@ -30,9 +30,9 @@ Export a backup file from the BG Stats app on your phone. BG Stats calls this a 
   <Step title="Work Through the Wizard">
     The wizard walks you through five screens in order:
 
-    - **Players**: Match player names from your BG Stats data to your WR-Games friends. Names that don't match become guest entries.
+    - **Players**: Link the players in your backup to your WR-Games friends. This is optional, and anyone you don't link is imported as a new player.
     - **Locations**: Match your BG Stats location names to WR-Games venues, or mark them as custom locations.
-    - **Conflicts**: Review any plays that overlap with existing entries and decide whether to merge or skip them.
+    - **Conflicts**: For each play that differs from one you already have, choose which version to keep.
     - **Collection**: Choose which of your BG Stats games join your WR-Games collection.
     - **Review**: See a full summary of everything that will be imported before you commit.
   </Step>
@@ -40,6 +40,48 @@ Export a backup file from the BG Stats app on your phone. BG Stats calls this a 
     Select **Commit Import** on the Review screen. Your plays are added to your personal play history right away. If the backup has no new plays, the button reads **Save Changes** or **Finish** instead.
   </Step>
 </Steps>
+
+## Matching Players
+
+Rows marked **Suggested** or **Similar** on the **Players** screen are only suggestions. You don't have to work through them. Any player you leave alone is imported as a new player.
+
+| Label | What It Means |
+| :-- | :-- |
+| **Suggested** | The player's BoardGameGeek, Board Game Arena or Yucata username in BG Stats is the same as a friend's on WR-Games. |
+| **Similar** | The player's name is close to a friend's name. |
+
+For each suggestion, you can:
+
+- **Check who it is.** Select the friend's name to open their profile in a new tab.
+- **Accept** to link the player to that friend. **Accept All Suggested** links every **Suggested** row at once, and leaves the **Similar** rows for you to decide.
+- **Decline** to turn it down. The player is imported as a new player, and later imports won't suggest that friend for them again.
+- **Pick Another** to link a different friend.
+
+Changed your mind about a decline? Open the actions menu (**⋯**) on that row and choose **Reset this row** to bring the suggestion back. To link someone who has no suggestion, find them under **All** and select **Search Friends**.
+
+If your own username is in your WR-Games settings, your row is marked **This is me**. If it isn't, open the actions menu on your row and choose **This is me**, so your plays are linked to your account.
+
+<Note>
+  If more than one WR-Games account has the same username, WR-Games doesn't link anyone and the row says so. Use **Search Friends** to choose the right person.
+</Note>
+
+## Resolving Conflicts
+
+The **Conflicts** screen shows plays in your backup that differ from a play you already have. Both versions appear side by side, with differences highlighted in details such as players, scores, winner, date, duration and location.
+
+| Choose | What Happens |
+| :-- | :-- |
+| **Keep WR-Games** | Your play on WR-Games stays as it is. |
+| **Replace With BG Stats** | The version in your backup replaces it. |
+| **Skip This Play** | The BG Stats play is left out of this import and later ones. |
+
+**Keep WR-Games** is selected the first time, so a conflict you leave alone keeps your WR-Games play. After you import, WR-Games remembers the last version you chose and starts with that one next time.
+
+To answer them all at once, select **Keep All WR-Games** or **Replace All with BG Stats**.
+
+**Same Night Logged Twice** means a friend already logged that game on the same day with you in it. Choose **Keep WR-Games** or **Replace with BG Stats** for each one. **Replace All with BG Stats** doesn't change these.
+
+To bring back a play you skipped, go to **Settings → Integrations**, find it under **Skipped Plays** and select **Unskip**. It comes back the next time you import that backup.
 
 ## Importing Again Later
 
@@ -107,7 +149,7 @@ Before you import, the **Review** screen lists what will be removed and what's s
 
 ## Clearing Your BG Stats Data
 
-Two controls clear what the importer remembers about you. Both live in the **Danger zone** in **Settings → Integrations**, just under the import card.
+Three controls clear your play data or what the importer remembers about you. They're in the **Danger zone** in **Settings → Integrations**, just under the import card.
 
 <Info>
   This isn't the **Danger Zone** tab further along your settings, which is where you delete your account. The BG Stats controls sit inside **Integrations**, alongside the BGG ones.
@@ -117,7 +159,7 @@ Two controls clear what the importer remembers about you. Both live in the **Dan
 
 **Reset mappings** forgets who is who: which BG Stats player is which person, which location is which venue or platform, which locations you marked private, and the guest labels you renamed. Your next import asks about all of them from scratch, so mark any private locations again then.
 
-Every play you've already imported stays exactly where it is, and any play you deleted stays deleted when you import again. This one is recoverable: match again on your next import and the memory rebuilds itself.
+Every play you've already imported stays exactly where it is, and any play you deleted stays deleted when you import again. Your play tags stay too. This one is recoverable: match again on your next import and the memory rebuilds itself.
 
 Your challenges stay too. An imported challenge that only counts certain locations shows 0 progress after a reset. To bring its progress back, import again and match those locations.
 
@@ -125,7 +167,9 @@ Your challenges stay too. An imported challenge that only counts certain locatio
 
 **Wipe BG Stats data** does everything Reset mappings does, and removes every play, challenge, and game note that arrived in WR-Games through a BG Stats import. Plays you logged here yourself stay, and so do your copies of other people's plays. You type `WIPE` to confirm before it runs.
 
-Wiping also forgets which plays you deleted, so importing again brings back any that are still in BG Stats.
+It also removes the play tags an import brought in, including ones you renamed here and any tag you made here that an import matched by name. Other play tags you made on WR-Games stay.
+
+Wiping also forgets which plays, game notes and imported tags you deleted, so importing again brings back any that are still in BG Stats.
 
 Challenges you created on WR-Games stay. A **Cost per Play** challenge shows no progress after a wipe, because its prices come from your BG Stats library. Import again and its progress comes back.
 
@@ -133,9 +177,32 @@ Challenges you created on WR-Games stay. A **Cost per Play** challenge shows no 
   Wiping can't be undone. If you want your imported plays and challenges back afterwards, you'll need to import your backup again.
 </Danger>
 
+### Wipe Play Data
+
+**Wipe Play Data** starts your play history over. It removes everything **Wipe BG Stats data** does, plus every other play, challenge and play tag you have, including ones you made on WR-Games. You type `WIPE ALL` to confirm before it runs.
+
+Your groups, events, collection and the game notes you wrote on WR-Games stay. Plays other people logged with you in them leave your list and stay theirs.
+
+If you have an import in progress, finish or cancel it first.
+
+<Danger>
+  Wiping can't be undone. Importing your backup again brings back only what's in BG Stats. Plays and challenges you made on WR-Games are gone for good.
+</Danger>
+
+### While a Wipe Is Running
+
+The Danger zone shows **Wiping Your BG Stats Data** or **Wiping Your Play Data**, with a count of the plays removed so far. A large play history can take a few minutes. You can leave the page, and the wipe finishes on its own.
+
+Until it finishes:
+
+- Your play pages show that a wipe is in progress instead of your plays.
+- You can't start a BG Stats import. You'll see "Your play data is being wiped. You can import again once the wipe finishes."
+
+If you see **Wipe Paused**, the wipe hit a problem. It keeps retrying on its own, or you can select **Try Again**.
+
 ### Plays You Shared With Other People
 
-Wiping doesn't pull a shared play out from under the people on it. If you shared an imported play and anyone else is still attached to it, you leave that play rather than deleting it. The play keeps its full roster, and your name stays on it as plain text: it reads **Logged by** your name, without linking back to your profile. A play nobody else is attached to is deleted with everything else.
+With either wipe, anyone who saved or copied a play you shared keeps it, with your name on it as plain text. Anyone who was only tagged on it loses it.
 
 ### Which Control Does What
 
@@ -144,7 +211,8 @@ Wiping doesn't pull a shared play out from under the people on it. If you shared
 | **Reset this row** / **Reset** | Inside the import wizard | The match on the rows you picked, for this import only. Your saved match survives. |
 | **Start fresh** / **Cancel import** | BG Stats import page, or inside the wizard | The staged upload: its plays, and every match you selected on it. |
 | **Reset mappings** | Settings → Integrations, Danger zone | Every saved match, private location setting, and renamed guest label, for good. Your imported plays stay, and plays you deleted stay deleted. |
-| **Wipe BG Stats data** | Settings → Integrations, Danger zone | Every saved match, plus every play, challenge, and game note you imported from BG Stats, and the record of plays you deleted. |
+| **Wipe BG Stats data** | Settings → Integrations, Danger zone | Every saved match, plus every play, challenge, game note, and play tag you imported from BG Stats, and the record of what you deleted. |
+| **Wipe Play Data** | Settings → Integrations, Danger zone | Everything **Wipe BG Stats data** clears, plus every other play, challenge, and play tag you have. |
 
 BGG sync keeps its own Reset and Wipe pair in the same Danger zone, and the two sets are independent: clearing your BG Stats data leaves your BGG collection alone, and resetting BGG sync leaves your imported plays alone.
 
