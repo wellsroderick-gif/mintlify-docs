@@ -52,7 +52,7 @@ for (const event of data) {
 
 Call the API from your server or a script. A browser blocks calls made from another website's page.
 
-Results come back in `data`, with the place you searched in `center`. This sample is shortened to one event and its main fields:
+Results come back in `data`, with the place you searched in `center` and the number of matches in `total`. This sample is shortened to one event and its main fields:
 
 ```json
 {
@@ -73,7 +73,11 @@ Results come back in `data`, with the place you searched in `center`. This sampl
     }
   ],
   "center": { "lat": 30.2672, "lng": -97.7431, "label": "Austin, TX" },
-  "radius_miles": 25
+  "radius_miles": 25,
+  "total": 64,
+  "has_more": true,
+  "offset": 0,
+  "limit": 2
 }
 ```
 
@@ -81,7 +85,7 @@ Results come back in `data`, with the place you searched in `center`. This sampl
 
 ## Search Near a Place
 
-Every search needs a place in the US. Send `near`, or send `lat` and `lng` together, but not both.
+Searches cover the United States. To search around a place, send `near`, or send `lat` and `lng` together, but not both. Groups and venues always need a place. Events can also be searched [without one](#search-events-without-a-place).
 
 | Search | Address |
 | :-- | :-- |
@@ -96,11 +100,9 @@ All three take the same inputs:
 | `near` | A major US city as `City, ST`, or a 5-digit ZIP code |
 | `lat` and `lng` | A point on the map, as two numbers |
 | `radius_miles` | How far to look, from 1 to 100. The default is 25. |
-| `limit` | How many results to return, from 1 to 50. The default is 20. |
-
-Event search also takes `game_id`, which finds events for one game. It's the `id` inside an event's `game`, such as `bgg-13`.
-
-You can't filter by date or load a second page yet. To see more results, raise `limit` or search a smaller area.
+| `limit` | How many results to return at a time, from 1 to 50. The default is 20. |
+| `offset` | How many results to skip, up to 5,000. The default is 0. |
+| `sort` and `order` | What comes first. See [Sort the Results](#sort-the-results). |
 
 <CodeGroup>
 
@@ -124,6 +126,126 @@ curl "https://wr-games.com/api/v1/venues?near=Washington%2C%20DC"
 
 If nothing matches, `data` is an empty list.
 
+### Load More Results
+
+`total` is how many results match, and `has_more` is `true` when there are more to load. Ask again with a higher `offset` until `has_more` is `false`. This loads every upcoming event near Austin:
+
+```javascript
+const url = new URL("https://wr-games.com/api/v1/events");
+url.searchParams.set("near", "Austin, TX");
+url.searchParams.set("limit", "50");
+
+const events = [];
+let page;
+
+do {
+  url.searchParams.set("offset", events.length);
+  const response = await fetch(url);
+  page = await response.json();
+  events.push(...page.data);
+} while (page.has_more);
+```
+
+## Filter Events
+
+Add any of these to an event search:
+
+| Input | Finds Events |
+| :-- | :-- |
+| `start_from` | Starting at or after this date and time |
+| `start_to` | Starting at or before this date and time |
+| `location` | That are `online` or `in_person`. The default is `all`. |
+| `platform` | Online on `discord`, `bga` (Board Game Arena), `tabletopia`, `tts` (Tabletop Simulator), `zoom` or `other` |
+| `typology` | Of one type: `specific-session` (Game Session), `open-night` (Open Game Night) or `standard` (Custom Event) |
+| `state` | In one state, as a two-letter code such as `VA` |
+| `q` | With this text in the title, group, host or game |
+| `game_name` | Playing a game with this exact name. Capital letters don't matter. |
+| `bgg_id` | Playing the game with this BoardGameGeek ID, such as `13` |
+| `game_id` | Playing the game with this WR-Games ID, such as `bgg-13`. It's the `id` inside an event's `game`. |
+
+Send dates with a time and a time zone, such as `2027-01-08T00:00:00-05:00`, or end them in `Z` for UTC. A date without a time returns an error.
+
+<CodeGroup>
+
+```bash Dates
+curl "https://wr-games.com/api/v1/events?near=Washington%2C%20DC&start_from=2027-01-08T00:00:00-05:00&start_to=2027-01-11T00:00:00-05:00"
+```
+
+```bash Game Name
+curl "https://wr-games.com/api/v1/events?near=Washington%2C%20DC&game_name=Everdell"
+```
+
+```bash BoardGameGeek ID
+curl "https://wr-games.com/api/v1/events?near=Washington%2C%20DC&bgg_id=199792"
+```
+
+</CodeGroup>
+
+To find events for any of several games, repeat `game_name`, up to 10 times. Send `bgg_id` or `game_id`, not both. If you filter by game, `q` is ignored.
+
+### Search Events Without a Place
+
+To search events without `near` or `lat` and `lng`, send `location=online`, a `state`, or both. `center` comes back as `null`.
+
+<CodeGroup>
+
+```bash Online
+curl "https://wr-games.com/api/v1/events?location=online"
+```
+
+```bash State
+curl "https://wr-games.com/api/v1/events?state=VA"
+```
+
+</CodeGroup>
+
+<Note>
+  `state` finds only events with a state on their listing, and most events from Meetup don't have one. To see everything around a city, use `near`.
+</Note>
+
+## Filter Groups and Venues
+
+Both take `q`, which looks for text in the name, description or city.
+
+| Group Input | What to Send |
+| :-- | :-- |
+| `group_type` | `Board Game Group`, `Social Group`, `DND Group`, `RPG` or `Other` |
+| `experience_level` | `Beginner Friendly`, `Intermediate`, `Advanced` or `All Levels` |
+| `frequency` | `Daily`, `Weekly`, `Bi-Weekly`, `Monthly`, `Adhoc` or `Custom` |
+
+| Venue Input | What to Send |
+| :-- | :-- |
+| `type` | A kind of venue, such as `game_store`, `cafe` or `library` |
+| `amenities` | An amenity, such as `food`, `wifi` or `parking`. Repeat it to find venues with all of them. |
+| `status` | `official`, `community_verified` or `unconfirmed` |
+
+The [OpenAPI document](https://wr-games.com/api/v1/openapi.json) lists every venue type and amenity. This finds venues with both food and Wi-Fi:
+
+```bash
+curl "https://wr-games.com/api/v1/venues?near=Washington%2C%20DC&amenities=food&amenities=wifi"
+```
+
+## Sort the Results
+
+Send one of these as `sort`. Add `order=desc` to reverse it.
+
+| Search | Sort | What Comes First |
+| :-- | :-- | :-- |
+| Events | `upcoming` (default) | The soonest |
+| Events | `newest` | The most recently posted |
+| Events | `trending` or `recommended` | The most people going |
+| Events | `nearest` | The closest to the place |
+| Groups | `trending` (default) | The same order as the Groups page |
+| Groups | `nearest` | The closest |
+| Groups | `most_active` | The most active |
+| Groups | `recently_created` | The newest |
+| Venues | `nearest` (default) | The closest |
+| Venues | `trending` | The same order as the Venues page |
+| Venues | `most_events` | The most events |
+| Venues | `newest` | The newest |
+
+## Get More From a Result
+
 ### Get the Details
 
 Every result has a `slug`. Add it to the search address to get the full details, such as an event's description or a venue's opening hours. This one reads a venue:
@@ -132,9 +254,31 @@ Every result has a `slug`. Add it to the search address to get the full details,
 curl "https://wr-games.com/api/v1/venues/red-bear-brewing-co"
 ```
 
+### List a Group's or Venue's Events
+
+Add `/events` after the group's or venue's `slug`. You get upcoming events, soonest first. Send `when=past` for past ones, most recent first. `limit` and `offset` work here too.
+
+```bash
+curl "https://wr-games.com/api/v1/groups/dayton-ohio-eurogamers-doe/events"
+```
+
+### Keep Up With Changes
+
+If you keep your own calendar or listing, `/events/changes` gives you the events that changed after a time you choose, oldest change first. It includes events that were cancelled.
+
+```bash
+curl "https://wr-games.com/api/v1/events/changes?since=2026-12-23T00:00:00Z"
+```
+
+This one loads more a little differently. While `has_more` is `true`, send `next_cursor` back as `cursor`, with the same `since`. `limit` goes up to 100, and the default is 50.
+
+An event that's deleted or made private stops showing up, and isn't listed as a change.
+
 ### What You'll See
 
-Without signing in, you get public event, group and venue details. Private and hidden groups, and invite-only events, don't show up. For an online event you get the platform, never the join link.
+Without signing in, you get public event, group and venue details. Private and hidden groups, and invite-only events, don't show up. For an online event you get the platform, never the join link. For an in-person event you get its `address`, and `lat` and `lng` for a map.
+
+If an event repeats, `series_dates` lists up to 10 of its other upcoming dates. For events from Meetup, `source` is `meetup` and `meetup_url` links to the original page.
 
 A group with a `claim_status` of `unclaimed` is a Meetup listing, so members can't join it on WR-Games.
 
