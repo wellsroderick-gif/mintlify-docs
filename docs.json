@@ -120,6 +120,7 @@
               "features/play-logging",
               "plays/my-plays-filters",
               "plays/players-and-places",
+              "plays/play-tags",
               "plays/challenges",
               "plays/using-challenges",
               "features/game-collection",
