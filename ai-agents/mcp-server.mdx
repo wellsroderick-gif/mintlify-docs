@@ -15,23 +15,94 @@ https://wr-games.com/mcp
 
 ## Add WR-Games to Your AI App
 
-Every AI app names this a little differently, so look for an option to add a **connector**, a **custom connector** or an **MCP server**, usually in the app's settings.
+Pick your app. Claude and ChatGPT can change their menus, so a name or button may look a little different when you get there.
 
-<Steps>
-  <Step title="Add a Connector">
-    Paste `https://wr-games.com/mcp` as the address and give it a name you'll recognize, such as WR-Games.
-  </Step>
-  <Step title="Sign In When Asked">
-    The app opens WR-Games so you can sign in. You'll land on **Connect an App**.
-  </Step>
-  <Step title="Choose What It Can Do">
-    Under **Access**, leave on the groups you want the app to use, then select **Allow Access**. [Connect an AI App](/ai-agents/connect-an-ai-app) explains each group.
-  </Step>
-</Steps>
+<Tabs>
+  <Tab title="Claude">
+    You can add WR-Games on any Claude plan. Claude's Free plan includes one custom connector.
+
+    <Steps>
+      <Step title="Open Your Connectors">
+        Go to [Connectors](https://claude.ai/customize/connectors) in Claude. Select **Add**, then **Add custom connector**.
+      </Step>
+      <Step title="Enter the Address">
+        Paste `https://wr-games.com/mcp`, then select **Continue**.
+      </Step>
+      <Step title="Check the Details">
+        Name it WR-Games. Keep the sign-in choice marked **Detected**, then select **Add**.
+      </Step>
+      <Step title="Sign In to WR-Games">
+        If you see **Connect**, select it. When WR-Games opens, sign in, choose what Claude can do under **Access**, and select **Allow Access**.
+      </Step>
+      <Step title="Turn It On in a Chat">
+        In a chat, select **\+**, then **Connectors**, and turn on WR-Games.
+      </Step>
+    </Steps>
+
+    ### Claude Team and Enterprise
+
+    An Owner adds WR-Games for everyone first, in Claude's **Organization settings → Connectors**. After that, each person opens [their connectors](https://claude.ai/customize/connectors/yours), finds WR-Games and selects **Connect** to sign in with their own WR-Games account.
+  </Tab>
+  <Tab title="ChatGPT">
+    OpenAI offers custom MCP servers on ChatGPT Business, Enterprise and Edu. Add WR-Games on the web, because the ChatGPT mobile app can't add one.
+
+    | Your ChatGPT Plan | Who Can Add WR-Games |
+    | :-- | :-- |
+    | Business | An admin or owner |
+    | Enterprise or Edu | An admin or owner, or someone they've given permission |
+
+    <Steps>
+      <Step title="Open Plugins">
+        Go to [Plugins](https://chatgpt.com/plugins) in ChatGPT. Select the plus button, then **Add custom MCP server**.
+      </Step>
+      <Step title="Enter the Address">
+        Name it WR-Games. Under **Connection**, enter `https://wr-games.com/mcp` as the server URL.
+      </Step>
+      <Step title="Choose How to Sign In">
+        For authentication, choose **OAuth**.
+      </Step>
+      <Step title="Create the Plugin">
+        Read the risk warning and select **I understand and want to continue**. Then select **Create as a plugin**.
+      </Step>
+      <Step title="Install It and Sign In">
+        Install the new plugin. When WR-Games opens, sign in, choose what ChatGPT can do under **Access**, and select **Allow Access**.
+      </Step>
+      <Step title="Use It in a Chat">
+        Start a new chat, type `@` and select WR-Games. Then ask your question.
+      </Step>
+    </Steps>
+
+    ChatGPT may ask you to confirm before it changes something, such as joining an event for you.
+  </Tab>
+  <Tab title="Another App">
+    Look for an option to add a **connector**, a **custom connector** or an **MCP server**, usually in the app's settings.
+
+    <Steps>
+      <Step title="Add a Connector">
+        Paste `https://wr-games.com/mcp` as the address and give it a name you'll recognize, such as WR-Games.
+      </Step>
+      <Step title="Sign In When Asked">
+        The app opens WR-Games so you can sign in. You'll land on **Connect an App**.
+      </Step>
+      <Step title="Choose What It Can Do">
+        Under **Access**, leave on the groups you want the app to use, then select **Allow Access**.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
 
 <Check>
-  You're back in your AI app, and it can use WR-Games within the access you chose.
+  Your AI app can now use WR-Games within the access you chose. [Connect an AI App](/ai-agents/connect-an-ai-app) explains each access group.
 </Check>
+
+### If You Can't Add It
+
+| What You See | What to Do |
+| :-- | :-- |
+| ChatGPT doesn't show **Add custom MCP server** | Check your plan in the ChatGPT steps above, or ask your workspace admin |
+| Claude says you already have a connector with this URL | Look for WR-Games in [your connectors](https://claude.ai/customize/connectors/yours) |
+| Claude won't let you add a second custom connector | Claude's Free plan includes one, so remove the other one first |
+| WR-Games shows a message instead of **Connect an App** | See Common Questions in [Connect an AI App](/ai-agents/connect-an-ai-app) |
 
 ## Things to Ask
 
