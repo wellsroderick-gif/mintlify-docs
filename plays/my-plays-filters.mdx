@@ -1,0 +1,94 @@
+---
+title: "Find Plays With My Plays Filters"
+sidebarTitle: "My Plays Filters"
+description: "Narrow My Plays by game, player, place, date and more, combine several filters at once, and choose how a group of players should match."
+hidden: true
+---
+
+Filters on **My Plays** help you find one play or a whole set of them, such as every game you won at your local store this year.
+
+<Note>
+  **Play logging is in beta.** We're slowly rolling it out to Founders at this time, so you may not see it yet.
+</Note>
+
+## Using the Filters
+
+Go to **Plays** and open **My Plays**. First choose which plays to look through: **All Plays I'm In** or just **My Plays**. Then set your filters.
+
+<Tabs>
+  <Tab title="On a Computer">
+    The filters sit in a row above your plays. Select one, then choose what you want to see. Each choice applies right away, and **Done** only closes the list.
+
+    A label appears for everything you've picked. Select the **x** on a label to remove it, or select **Clear All** to start over.
+  </Tab>
+  <Tab title="On a Phone">
+    Select **Filters**, then the filter you want. The number on the **Filters** button shows how many you've set.
+
+    When you're done, select **Show Plays**. The button includes how many plays match.
+  </Tab>
+</Tabs>
+
+| Filter | What It Finds |
+| :-- | :-- |
+| **Game** | Plays of the games you pick. |
+| **Player** | Plays with the people you pick. |
+| **Location** | Plays at the places you pick. |
+| **Date** | Plays from the last 30 days, this year, a date range, or days you pick. |
+| **Source** | Plays logged on **WR-Games**, or brought in from **BG Stats** or **BGG**. |
+| **Logged By** | Plays logged by certain people. |
+| **Result** | Plays you **Won** or **Lost**, or with **No Result**. |
+| **Level** | Plays by how they got onto your list, such as **Saved** or **Imported**. |
+
+## Combining Filters
+
+You can pick more than one thing in most filters, and use several filters together.
+
+- **Within one filter, any pick matches.** Two games under **Game** finds plays of either one.
+- **Across filters, everything has to match.** A game and a location finds plays of that game at that location.
+
+The number next to an option is how many plays it would show with your other filters on. As you add filters, options with no matching plays drop off the lists. Games in the game picker don't show a number.
+
+## Matching a Group of Players
+
+When you filter by **Player**, choose how the people you picked should match. You can pick up to 25 people.
+
+| Choose | It Finds |
+| :-- | :-- |
+| **Any** | Plays with at least one of these people. This is where the filter starts. |
+| **All** | Plays with all of these people. Others can be there too. |
+| **Only** | Plays with no one outside these people. Some of them can be missing. |
+| **Exactly** | Plays with exactly these people, and no one else. |
+
+**For example,** say you pick yourself, Sam and Priya. Here's which plays each choice finds:
+
+| Who Played | Any | All | Only | Exactly |
+| :-- | :-: | :-: | :-: | :-: |
+| You and Sam | Yes | No | Yes | No |
+| You, Sam and Priya | Yes | Yes | Yes | Yes |
+| You, Sam, Priya and Alex | Yes | Yes | No | No |
+
+Anonymous players aren't on the list, so you can't filter by them.
+
+## Picking Games
+
+**Game** opens the game picker. Search **My Collection** or the **Games Directory**, choose as many games as you like, then select **Show Games** to apply them. If you close the picker without selecting it, your filter doesn't change.
+
+## Plays Aren't Showing Up
+
+- Check the labels above your plays for a filter you forgot about, or select **Clear All**.
+- Switch from **My Plays** to **All Plays I'm In** to include plays other people logged with you.
+- Looking for a play you left out of your stats? On a computer, open the columns button and turn on **Include Ignored for Stats**.
+
+<Columns cols={3}>
+  <Card title="Play Logging" icon="pen" href="/features/play-logging">
+    Log plays, tag the people you played with, and see your history.
+  </Card>
+
+  <Card title="Players and Places" icon="map-pin" href="/plays/players-and-places">
+    Fix, merge and tidy the people and places in your plays.
+  </Card>
+
+  <Card title="BG Stats" icon="download" href="/features/bg-stats">
+    Bring your play history into WR-Games.
+  </Card>
+</Columns>
