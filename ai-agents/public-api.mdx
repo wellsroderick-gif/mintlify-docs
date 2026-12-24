@@ -12,7 +12,7 @@ keywords:
   - "agent"
 ---
 
-Use the WR-Games public API to search events, groups and venues from your own code and, once a member signs in, act as that member. It offers the same actions as the [WR-Games MCP Server](/ai-agents/mcp-server).
+Use the WR-Games public API to search events, groups and venues from your own code. Once a member signs in, you can also search games and act as that member. It offers the same actions as the [WR-Games MCP Server](/ai-agents/mcp-server).
 
 <Warning>
   Commercial use of the public API is not authorized at this time.
@@ -27,7 +27,7 @@ The OpenAPI document lists every operation, its inputs and what it returns. You 
 
 ## Make Your First Request
 
-You don't need an account or a key to search. This finds two events near Austin:
+You don't need an account or a key to search events, groups and venues. This finds two events near Austin:
 
 <CodeGroup>
 
@@ -134,13 +134,15 @@ curl "https://wr-games.com/api/v1/venues/red-bear-brewing-co"
 
 ### What You'll See
 
-Without signing in, you get the same details a signed-out visitor sees on WR-Games. Private and hidden groups, and invite-only events, don't show up. For an online event you get the platform, never the join link.
+Without signing in, you get public event, group and venue details. Private and hidden groups, and invite-only events, don't show up. For an online event you get the platform, never the join link.
 
 A group with a `claim_status` of `unclaimed` is a Meetup listing, so members can't join it on WR-Games.
 
+If an event has a game, `game` gives you its `id`, `name` and `url`, the link to its WR-Games page. To search games with `/games`, or read one game's details with `/games/{id}`, sign a member in first. Any member can use both, whatever their plan.
+
 ## Sign a Member In
 
-Joining events, hosting, managing groups and reading a member's own information all need that member to sign in and approve your app. Sign-in uses OAuth 2.1 with PKCE, so most OAuth libraries can handle these steps for you.
+Searching games, joining events, hosting, managing groups and reading a member's own information all need a member to sign in and approve your app. Sign-in uses OAuth 2.1 with PKCE, so most OAuth libraries can handle these steps for you.
 
 <Steps>
   <Step title="Look Up the Sign-In Addresses">
