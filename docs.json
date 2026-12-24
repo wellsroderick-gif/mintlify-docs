@@ -142,7 +142,8 @@
             "pages": [
               "ai-agents/connect-an-ai-app",
               "ai-agents/mcp-server",
-              "ai-agents/public-api"
+              "ai-agents/public-api",
+              "ai-agents/what-apps-can-do"
             ]
           },
           {
