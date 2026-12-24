@@ -140,9 +140,39 @@ Go to **Settings → Integrations → Connected Apps**:
   Connecting again from the AI app keeps the access it already has. Change it in Connected Apps.
 </Note>
 
+## When Something Goes Wrong
+
+When WR-Games can't do what you asked, it tells the app why. The app may put it in its own words, so look for the closest match:
+
+| What the App Says | What to Do |
+| :-- | :-- |
+| Sign in to WR-Games to use this | Connect your WR-Games account, then ask again |
+| This connection was disconnected or has ended | Connect WR-Games again from the app |
+| This needs a Standard or Pro plan | Compare plans on [Plans & Billing](/billing/plans) |
+| This app was not given access to this | Turn on that access group with **Edit Access** in **Settings → Integrations → Connected Apps** |
+| We could not place that location | Give a ZIP code, or a major city and its state |
+| No public event matches that address | Ask the app to search for the event first |
+| Too many requests | Connect your account if you haven't, or wait and ask again. See [Limits](#limits). |
+| Something went wrong on our side | Try again in a little while |
+| This app has been blocked from WR-Games | Use a different AI app. Connecting again won't change it. |
+
+If the app says it can't do something and doesn't say why, see Common Questions in [Connect an AI App](/ai-agents/connect-an-ai-app).
+
 ## Limits
 
-There's a limit on how often an app can use WR-Games. Limits are higher when you're signed in, and they go up with your plan. If an app goes over, WR-Games asks it to wait, and it can try again shortly after.
+There's a limit on how often an app can use WR-Games. Limits are higher when you're signed in, and they go up with your plan. One question can use several requests, because the app may search, open a result and then act on it.
+
+If an app goes over, WR-Games asks it to wait. When you're signed in, a minute is often enough. If it isn't, you've probably reached the limit for the day. When you're not signed in, the wait can be much longer, so connect your account to keep going. [The WR-Games Public API](/ai-agents/public-api#stay-within-the-limits) lists the number of requests for each plan, and they're the same for AI apps.
+
+A few actions also have their own limit:
+
+| Action | Limit |
+| :-- | :-- |
+| Post forum threads, forum replies and event comments | 10 a minute in total |
+| Send a group announcement | 3 in 24 hours for each group |
+| Contact WR-Games | 5 an hour on Free and Standard |
+| Report a problem | 5 an hour on Free and Standard |
+| Send a feature request | 5 a day |
 
 ## What It Can't Do
 
