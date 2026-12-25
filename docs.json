@@ -148,8 +148,6 @@
             "group": "AI Apps and Agents",
             "pages": [
               "ai-agents/connect-an-ai-app",
-              "ai-agents/mcp-server",
-              "ai-agents/public-api",
               "ai-agents/what-apps-can-do"
             ]
           },
@@ -160,6 +158,23 @@
               "features/recurring-series",
               "features/managing-on-the-table"
             ]
+          }
+        ]
+      },
+      {
+        "tab": "Developers",
+        "groups": [
+          {
+            "group": "Integration guides",
+            "pages": [
+              "developers/overview",
+              "ai-agents/mcp-server",
+              "ai-agents/public-api"
+            ]
+          },
+          {
+            "group": "API reference",
+            "openapi": "openapi/wr-games-public-api-v1.json"
           }
         ]
       },
@@ -209,6 +224,12 @@
       "type": "button",
       "label": "Join WR-Games",
       "href": "https://wr-games.com"
+    }
+  },
+  "api": {
+    "openapi": "openapi/wr-games-public-api-v1.json",
+    "playground": {
+      "display": "simple"
     }
   },
   "redirects": [
