@@ -42,11 +42,11 @@ At any point, your RSVP is in one of three states:
 
 ## Capacity and the Waitlist
 
-Hosts can set a maximum attendee count when creating or editing an event. Once the event reaches that limit, every new RSVP goes to the **waitlist** automatically: you don't need to do anything differently. You'll see a **Waitlisted** status on the event page confirming your position in the queue. You'll also get a confirmation in your notification bell and by email, so there's a record of where you stand even if you close the page.
+Hosts can set a maximum attendee count when creating or editing an event. Once the event reaches that limit, every new RSVP goes to the **waitlist** automatically: you don't need to do anything differently. You'll see **Waitlisted** on the event page, and you'll get a notification under the bell and an email. The email shows your place in line.
 
-When an attendee changes their RSVP to **Not Going**, WR-Games scans the whole waitlist in order and promotes everyone who fits in the freed space. Promotion is automatic and runs first in, first promoted, but a party larger than the opening is **skipped rather than split**, and the scan moves on to the next person who does fit. The skipped party keeps its place in the queue for the next opening.
+When an attendee changes their RSVP to **Not Going**, WR-Games goes down the waitlist in order and moves up everyone who fits in the open spots. It's automatic, and whoever joined the waitlist first goes first. If someone's party is too big for the opening, it's **skipped, not split**, and the next person who fits moves up instead. The skipped party keeps its place for the next opening.
 
-Everyone promoted is notified immediately.
+Everyone who moves up is notified right away.
 
 <Accordion title="What if there's no capacity set?">
   If a host hasn't set a capacity limit, the event has no upper bound on attendees and no waitlist is created. Anyone who RSVPs goes straight to **Going**.
@@ -58,7 +58,7 @@ You can switch to **Not Going** at any time before the event starts, even after 
 
 The deadline only stops new RSVPs. If you switch to **Not Going** after it passes, you can't join the event or its waitlist again unless a host adds you back.
 
-If you're the event's only host, you can't switch to **Not Going**. [Add a Co-Host](/features/creating-events) who can take over, or cancel the event.
+If you're the event's only host, you can't switch to **Not Going**. On a group event, [add a Co-Host](/features/creating-events) who can take over. Otherwise, cancel the event.
 
 ## Managing Attendees as a Host
 
@@ -82,12 +82,12 @@ When you add someone as **Going**, they get the same email and notification they
 
 ## Roll Call
 
-Four hours before the event's start time, WR-Games sends you a **Roll Call** prompt asking you to reconfirm your attendance. Select **Still attending** to let the host know you're still coming. A **green checkmark** appears next to your name on the attendee list once you confirm.
+About four hours before an event starts, **Roll Call** asks everyone who's Going to confirm they're still coming. Select **Still attending** and a **green check** appears next to your name on the attendee list. If you can't come, select **Can't make it** and your spot goes to someone on the waitlist. People on the waitlist are asked whether they're still interested.
 
-Roll Call is entirely optional, not confirming doesn't remove you from the attendee list, but it gives hosts a real-time picture of who is genuinely planning to show up.
+Roll Call is optional. If you don't answer, you stay on the attendee list, but the host can't tell whether you're coming. See [Roll Call](/features/roll-call) for how it works.
 
 <Tip>
-  Organizers can view the Roll Call confirmation list before the event starts. If you're hosting, use this to plan table setups, print name tags, or decide whether to pull someone off the waitlist at the last minute.
+  Hosting? You can see who has confirmed before the event starts. Use it to plan tables, print name tags, or decide whether to move someone up from the waitlist.
 </Tip>
 
 <Note>
@@ -96,7 +96,13 @@ Roll Call is entirely optional, not confirming doesn't remove you from the atten
 
 ## Check-in
 
-After the event begins, hosts can mark which attendees actually showed up using the **check-in** tool on the event management panel. Check-ins affect Trust Scores: attendees who were marked **Going**, confirmed Roll Call, and then didn't show receive a no-show mark; attendees who show up without having RSVPed can be checked in as walk-ins.
+Once the event starts, hosts can use the **Check-in** tab on the event page to mark who came. It stays open until 72 hours after the event ends, and the tab shows when it closes.
+
+Select **Check In** or **No-Show** next to a name, or select several people and mark them together. Anyone you leave unmarked counts as having come. A no-show affects that person's [Trust Score](/concepts/trust-and-reputation).
+
+If someone turns up at a group event without an RSVP, add them as **Going** with **Add Member** on the **Attendees** tab first, then check them in.
+
+Finished early? **Complete Check-In** closes check-in and updates everyone's scores. You can't undo it.
 
 A no-show only counts when the person RSVP'd before the event started. If their first RSVP came after the start, it never counts against them.
 

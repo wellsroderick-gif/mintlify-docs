@@ -26,20 +26,22 @@ WR-Games event creation uses a guided wizard that walks you through every settin
     - **Online platform**: select Board Game Arena, Tabletop Simulator, or another virtual table
   </Step>
   <Step title="Set Capacity and RSVP Deadline (Optional)">
-    Enter a **maximum attendee count** if you need to limit the guest list. When the event reaches capacity, new RSVPs go to the automatic waitlist. Set an **RSVP deadline** if you need to close RSVPs before the event starts, useful when you need a firm headcount in advance.
+    Enter a maximum number of attendees if you need to limit the guest list. Once the event is full, new RSVPs go to the waitlist. For a Game Session outside a group, the limit is the most players the game takes, with your expansions counted.
+
+    To stop RSVPs before the event starts, turn on **RSVP Closes At** and pick a date and time. It helps when you need a firm headcount in advance.
   </Step>
   <Step title="Write a Description">
     Use the rich text editor to add everything attendees need to know: what to expect, what to bring, house rules, parking notes, or anything else relevant. Formatting tools let you use headings, bullet lists, bold text, and links.
   </Step>
   <Step title="Choose Visibility">
-    Select who can see and RSVP to the event:
+    A group's event follows the group: whoever can see the group's events can see this one. For an event you host outside a group, choose who can see it and RSVP:
 
     - **Public**: visible to anyone on WR-Games
     - **Unlisted**: only accessible via direct link
-    - **Invite-only**: only users you explicitly invite can see and RSVP to the event (available on the **Pro plan** for user-hosted events)
+    - **Invite-only**: only users you explicitly invite can see and RSVP to the event (available on the **Pro plan**)
   </Step>
   <Step title="Publish or Save as Draft">
-    Click **Publish** to make the event live, or **Save as Draft** to come back and finish it later. Drafts are only visible to you and any Co-Hosts you've added.
+    Select **Publish event** to make it live, or **Save as Draft** to come back and finish it later. Only you can see your drafts. Co-Hosts you've added can see the event once it's published.
   </Step>
 </Steps>
 
@@ -133,7 +135,9 @@ Game art is shown whole rather than cropped, so a tall box doesn't get its top a
 
 ## Editing an Event
 
-You can edit most fields on an upcoming event at any time before it starts. Navigate to the event page, click **Edit Event**, make your changes, and save.
+You can edit an event until it ends. Once it has started, the start date and time are locked.
+
+On the event page, open the **Manage** menu and select **Edit**. In a recurring series, it reads **Edit this Event or Series**. Make your changes, then select **Save changes**.
 
 Most edits are quiet: changing the description, swapping a game, or fixing a typo won't ping anyone. **Moving the date or time is different.** How far you move it determines what WR-Games sends on your behalf:
 
@@ -150,7 +154,7 @@ Most edits are quiet: changing the description, swapping a game, or fixing a typ
 
 ## Adding Co-Hosts
 
-Co-Hosts share hosting with you. They can edit event details, manage RSVPs, and perform check-ins. There are two ways to add one:
+Co-Hosts share hosting with you. They can edit event details, manage RSVPs, and check people in. Only group events can have Co-Hosts. There are two ways to add one:
 
 <Columns cols={2}>
   <Card title="In the Event Wizard" icon="wand-sparkles">
@@ -202,19 +206,21 @@ There's a limit on how many invitations one account can send in a day. If you re
 
 ## Duplicating an Event
 
-Duplicating copies all settings from an existing event (type, description, location, capacity, and visibility) into a new draft with a blank date and time. It's useful for one-off repeats or when you want to reuse a template without rebuilding from scratch each time.
+Duplicating starts a new event with the details of one you already have filled in. It's handy for one-off repeats, and it works on past and cancelled events too.
 
-To duplicate, open the event page, click the **⋯** menu, and select **Duplicate Event**. The duplicate opens as a draft; update the date and any other details, then publish.
+On the event page, open the **Manage** menu and select **Duplicate**. The event wizard opens with everything filled in. Check the date and time, change anything else you need, then select **Publish event** or **Save as Draft**. Nothing is saved until you do.
 
 <Tip>
-  If you run the same event regularly, use a **recurring series** instead of duplicating manually. Recurring series keep all sessions linked, making it easy to manage attendance patterns and series-level details. Free groups can run weekly, every-other-week, and monthly series; **Daily** patterns require Standard or higher.
+  If you run the same event regularly, use a **recurring series** instead of duplicating manually. Recurring series keep all sessions linked, making it easy to manage attendance patterns and series-level details. Groups on the Free plan can run weekly, monthly, and yearly series. **Daily** needs Standard or higher.
 </Tip>
 
 ## Canceling an Event
 
-Cancelling an event notifies all current attendees immediately. The event stays visible on WR-Games with a **Cancelled** label so attendees who check back can see what happened. You can add a cancellation message to explain the reason.
+When you cancel an event, everyone who's Going or on the waitlist is notified right away. The event stays visible on WR-Games, marked **Cancelled**, so anyone who checks back can see what happened. To explain why, post in the event's discussion.
 
-To cancel, open the event management panel and select **Cancel Event**. This action cannot be undone: if your plans change again, you'll need to create a new event.
+To cancel, open the **Manage** menu on the event page and select **Cancel event**. In a recurring series, it reads **Cancel this event**.
+
+You can't undo a cancellation. If the event is back on, **Duplicate** it and publish the new one with the new date.
 
 ## Deleting an Event
 
