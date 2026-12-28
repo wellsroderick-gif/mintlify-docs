@@ -1,7 +1,7 @@
 ---
 title: "Explore Your Play Stats on Insights"
 sidebarTitle: "Insights Filters"
-description: "Choose the dates, games and people behind your Insights charts, switch between play count and time played, and sort your games and players."
+description: "Choose the dates, games and people behind your Insights charts, switch between play count and time played, and compare games, players, expansions and boards."
 hidden: true
 ---
 
@@ -57,6 +57,21 @@ Select **Add Player** to pick people, then choose how they should match.
 
 The list has the tags on your plays from the dates you're looking at. Tags are private, so only your own count. A play someone else logged has none of your tags unless you've copied it, which means **Not** keeps it.
 
+## Opening Insights From My Plays
+
+Search or set a filter on [My Plays](/plays/my-plays-filters), then select **Stats** next to the number of plays. Insights opens with the same filters, and its dates are set to **Custom** to match.
+
+Each filter that came across shows as a label. Select the **x** to remove it. **Result**, **Logged By**, **Search** and **Ignored Plays Left Out** only come from My Plays, so to add one back, set it there and select **Stats** again.
+
+If something can't come across, an **Opened from My Plays** note above your stats tells you. Close it when you've read it.
+
+| On My Plays | On Insights |
+| :-- | :-- |
+| You picked separate days | You see every day from the first to the last one you picked. |
+| You picked a **Level** | Plays at every level count. |
+| You picked a game | Plays where that game was only an expansion are left out. |
+| The list has plays dated after today | Those plays are left out. |
+
 ## Switching to Time Played
 
 Charts start with how many plays you logged. Select **Time Played** to see hours instead, and **Play Count** to switch back. Every chart changes together.
@@ -65,21 +80,42 @@ Plays with no time recorded use an estimate. See [Time Played in Your Stats](/fe
 
 ## Reading the Lists
 
-Under the charts, one tab lists your games and the other lists the people you've played with. Select a column header to sort by it, and select it again to reverse the order.
+Under the charts, choose which list to see. **Games** and **Named Players** are always there. **Expansions** and **Boards** appear when the plays you're looking at include any.
+
+### Named Players
+
+Select a column header to sort by it, and select it again to reverse the order. On a phone, use the **Results** and **Scores** switch to choose which columns you see.
 
 | Column | What It Means |
 | :-- | :-- |
 | **Win %** | How often that person won. Co-op wins count. Plays marked as having no winners or losers are left out. |
 | **Win Chance** | How often an average player would win at those player counts. On a phone, it says **Chance**. |
+| **Total** | That person's scores added together, across all their games. |
+| **Average** | Their average score. |
+| **Best** | Their highest score, even in games where the lowest score wins. |
 | **P-index** | The number of people you've played with at least that many times. If you've played with five people five or more times each, it's 5. |
 
 Compare **Win %** with **Win Chance** to see who wins more than you'd expect. **P-index** is a line in the player list, and you'll see it when the list is sorted from high to low by **Plays** or **Games**.
+
+### Expansions and Boards
+
+Each list shows **Plays**, **Average** and **Best** for every expansion or board. The scores come from everyone in those plays, not only you.
+
+In games where the lowest score wins, **Best** isn't always the lowest score.
 
 ## Common Questions
 
 <AccordionGroup>
   <Accordion title="Why are my charts empty?">
     Your filters may not match any plays. Select **Reset Filters**, then check your dates and the games you picked, because those stay set.
+  </Accordion>
+
+  <Accordion title="Why do my scores say Hidden?">
+    **Hide scores in my play history** is on in your [Privacy settings](/help/privacy-settings). Turn it off to see them.
+  </Accordion>
+
+  <Accordion title="Why are plays counted but not scored?">
+    A play with no scores still counts toward **Plays**. It just isn't part of **Total**, **Average** or **Best**.
   </Accordion>
 
   <Accordion title="Why didn't some badges change when I filtered?">
