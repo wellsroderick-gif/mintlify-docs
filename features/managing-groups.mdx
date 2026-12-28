@@ -4,7 +4,7 @@ sidebarTitle: "Managing Groups"
 description: "Learn how to create and manage a board game group on WR-Games: configure visibility, manage members, customize settings, and track group analytics."
 ---
 
-Groups are the heartbeat of WR-Games. A group brings together a community of board gamers under one roof: giving you a dedicated space to host events, coordinate schedules, chat with fellow members, and grow your local (or online) gaming scene. Whether you're organizing a weekly game night at your local café or running a global fan club for a specific title, a group gives you all the tools to keep things running smoothly.
+A group gives you one place to host events, find times to play, and talk with your members. This page covers creating a group, managing its members, changing its settings, and reading its analytics.
 
 ## Creating a Group
 
@@ -41,11 +41,11 @@ Groups are the heartbeat of WR-Games. A group brings together a community of boa
 
 ## Managing Members
 
-Once members start joining, you have full control over who's in your group and what they can do.
+You do most of this from your group's **Members** tab. What you can do there depends on your role.
 
 - **Approve join requests**: on your group's **Members** tab, open **Pending**, then select **Approve** or **Deny** for each request. **Pending** only shows when someone is waiting.
-- **Remove members**: go to the **Members** tab, open the **⋯** menu next to the member, and select **Remove From Group**. Removed members lose access to group content right away. The confirmation window ends with **Notify Them**, which sends the member an email and a notification, or **Remove Quietly**, which sends them nothing. Quiet only changes what the member hears. The removal itself is the same.
-- **Ban members**: select **Ban From Group** from the same menu to prevent someone from rejoining. The confirmation window offers **Notify Them** or **Ban Quietly**, and the ban works the same either way. Bans can be lifted at any time from the Members panel.
+- **Remove members**: go to the **Members** tab, open the **⋮** menu next to the member, and select **Remove From Group**. They stop being a member right away, and they can join again later. The confirmation window ends with **Notify Them**, which sends the member an email and a notification, or **Remove Quietly**, which sends them nothing.
+- **Ban members**: select **Ban From Group** from the same menu to prevent someone from rejoining. The confirmation window offers **Notify Them** or **Ban Quietly**, and the ban works the same either way. To lift a ban, open **Banned** on the **Members** tab and select **Unban**.
 - **Manage roles**: make members Co-Organizers, Moderators or Event Planners, or assign custom roles (Standard+). Changing a role asks whether to notify the member. To change several at once, use **Select** on the Members tab, pick the members, and choose **Change Role**. The choice is asked once for the whole selection. See [Roles & Permissions](/features/roles-and-permissions) for details.
 
 ## Group Settings
@@ -68,47 +68,61 @@ Select the gear icon on your group's page to open its settings. They're split in
 
 ### Customizing Your Group URL
 
-Your group slug appears in every link you share, so it's worth getting right. To change it, open **Profile** in your group's settings, enter your preferred slug under the group URL, and save. Slugs must be unique across WR-Games: if your first choice is taken, try adding your city or a distinguishing word.
+Your group's web address appears in every link you share. To change it, open **Profile** in your group's settings, enter the ending you want on the **Group URL** card, and save. Use only letters, numbers, and hyphens. You can change it up to three times.
 
-<Note>
-  The Free plan includes one group. Upgrade to **Standard** or **Pro** to run more groups.
-</Note>
+Each address can only be used once on WR-Games. If your first choice is taken, try adding your city.
+
+### Running More Than One Group
+
+The Free plan includes one group. **Standard** and **Pro** let you run more. See [Group Limits by Plan](/concepts/groups#group-limits-by-plan).
 
 ## Group Analytics
 
 <Note>
-  Group analytics are available on **Standard and Pro plans**, and only to organizers and co-organizers. On the Free plan the tab is visible but locked.
+  Group analytics need a **Standard plan or higher**. Organizers and Co-Organizers can see them by default, and so can any role with **View Analytics** turned on. On the Free plan, the tab is there but locked.
 </Note>
 
 <Info>
   **The game breakdowns below are in beta.** They're live and you can use them now, but we're still refining how games are counted and how the panels are presented. Expect them to change.
 </Info>
 
-Open it from **Group → Analytics**. The top of the dashboard gives you four running numbers: **Members** (with how many joined this month), **Avg Attendance** per event, **Show-up Rate** across your events, and **Events This Month** compared to last month.
+Open your group's **Analytics** tab. The top shows four numbers: **Members** (with how many joined this month), **Avg Attendance** per event, **Show-up Rate** across your events, and **Events This Month** compared to last month.
 
-Below that, **Member Growth** charts new members by month, and **Active Members This Month** tracks distinct members who did something in the group, whether that's an RSVP, a forum post, chat, a poll, or just visiting the group page.
+Below that, **Member Growth** charts new members by month, and **Active Members This Month** counts members who did something in the group, such as joining an event, posting in the forum, chatting, voting in a poll, or visiting the group page. Each member counts once.
 
 ### What Your Group Actually Plays
 
-**Games at Your Events** answers a question the old chart couldn't: not just which games turned up, but which ones actually got played. Each game is one bar with two parts.
+**Games at Your Events** shows which games people brought and which ones got played. Each game is one bar with two parts.
 
-| Lane | What It Counts |
+| Part of the Bar | What It Counts |
 | --- | --- |
-| **Played** | The game was on a table, or it was the pinned game of a completed event. Confirmed. |
-| **Brought** | Somebody carried it to an event but no table was recorded. It was in the room; we can't say it hit the table. |
+| **Played** | The game was on a table, or it was the pinned game of a completed event. |
+| **Brought** | Someone brought it without being asked, and no table was recorded for it. |
 
-The full bar is your combined total, and the split shows you the difference, so you get both readings without clicking anything. If your group doesn't bother recording tables, most of your games will sit in Brought, and that's expected rather than a gap in your data.
+The full bar is the two added together. If your group doesn't record tables, most of your games will count as Brought.
 
-Multiple tables of the same game at one event add up. Two tables of Dune is two plays.
+Each table counts. Two tables of Dune at one event count as two plays.
 
-**Most Requested** sits in its own panel, because a request is the opposite kind of information. Played and Brought tell you what already happened. Requested tells you what people are asking for and haven't got yet, which is the list worth reading before you plan the next night. A request is never counted as played or brought.
+**Most Requested** is a separate chart of the games people have asked for that haven't had a table yet. It includes requests at upcoming events, so check it before you plan your next one.
 
 <Tip>
-  Requests only exist if you've turned voting on for your events. If Most Requested is empty and you'd like that signal, that's the switch to look at. [How On the Table works](/features/on-the-table).
+  Members can only request games at events with voting turned on. If Most Requested is empty, check that setting on your events. See [On the Table](/features/on-the-table).
 </Tip>
 
-<Note>
-  Cancelled events are excluded from all three lanes. A game at an event that never happened was never played.
-</Note>
+Games at cancelled events aren't counted in either chart.
 
-Further down, if you have post-event reviews, you'll also see your **group quality score** and the individual reviews behind it.
+### Reviews
+
+**Recent post-event reviews** lists what people said about your events. If your group shows its ratings, you'll also see a **Group quality score**, which is the average rating from those reviews.
+
+## Related
+
+<Columns cols={2}>
+  <Card title="Group Privacy" icon="lock" href="/features/group-privacy">
+    Visibility, invitations, and join approval in more detail.
+  </Card>
+
+  <Card title={"Roles & Permissions"} icon="shield" href="/features/roles-and-permissions">
+    What each role can do and how to change it.
+  </Card>
+</Columns>
