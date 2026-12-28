@@ -21,7 +21,7 @@ A challenge is a goal for your plays, such as playing 10 games 10 times each. Yo
     Pick a template to start with the goal filled in, or pick a type under **Custom** to set it up yourself.
   </Step>
   <Step title="Fill In the Settings">
-    Give it a name and a goal. You can also set dates, places and **Hardcore Mode**.
+    Give it a name and a goal. You can also set dates, player counts, places and **Hardcore Mode**.
   </Step>
   <Step title="Create It">
     Select **Create Challenge**. On a phone, the button says **Create**.
@@ -60,8 +60,17 @@ The settings you see depend on the type of challenge.
 
 - **Starts On** and **Ends On** count only the plays between those dates. A challenge with no end date never expires.
 - **Included Games** lets you choose the games yourself, for **X Games Y Times** and **Old Favourites**.
+- **Player Counts** counts only plays with the numbers of players you pick.
 - **Locations** counts only plays at the places you pick.
 - **Hardcore Mode** counts only plays on or after the day you create the challenge. You can't change it once the challenge is created.
+
+### Counting Only Certain Player Counts
+
+The **Player Counts** row starts on **Any**, so a play counts however many people were in it. To narrow it, select the row, pick one or more numbers from 1 to 20, and select **Done**. **Clear** goes back to **Any**.
+
+A play then counts only if it had one of the numbers you picked. Pick 2 and 4, for example, and a three-player game doesn't count. Anonymous players are included in the number. Your progress and the plays listed on the challenge follow your picks.
+
+Plays that BG Stats calls Previously Played have no players on them, so they don't count while a number is picked.
 
 ### Counting Only Certain Places
 
@@ -69,7 +78,7 @@ The **Locations** row starts on **All**, so every place counts, including places
 
 While places are picked, a play with no place on it doesn't count.
 
-**Reach Next H-Index** and **Cost per Play Target** always count every place, so they don't have a **Locations** row.
+**Reach Next H-Index** and **Cost per Play Target** don't have a **Player Counts** or **Locations** row. They count plays with any number of players, at every place.
 
 ## Following Your Progress
 
@@ -85,7 +94,7 @@ Open a challenge to see your progress and the plays that count toward it. If you
 
 From there you can also:
 
-- **Change it.** Select **Settings** to edit the name, goal, dates or places.
+- **Change it.** Select **Settings** to edit the name, goal, dates, player counts or places.
 - **Share it.** Select **Share Card**.
 - **Keep going.** When you reach a goal, select **Raise Goal** to aim higher. On **Reach Next H-Index**, select **Start Next Challenge**.
 - **Delete it.** The challenge leaves your list, and your plays stay in your history.
@@ -94,13 +103,14 @@ From there you can also:
 
 Challenges in your BG Stats backup come in with your plays, marked **Imported from BG Stats**. If you change one here, it's marked **Edited on WR-Games**, and later imports leave your version alone.
 
-An imported challenge keeps the location limits it had in BG Stats, so it has no **Locations** row. If one shows 0 progress after you use **Reset mappings**, import your backup again and match its locations.
+An imported challenge keeps the player counts and locations set in BG Stats, so it has no **Player Counts** or **Locations** row. If one shows 0 progress after you use **Reset mappings**, import your backup again and match its locations.
 
 ## My Play Isn't Counting
 
 Check these on the play and in the challenge's **Settings**:
 
 - The play's date is between **Starts On** and **Ends On**.
+- If the challenge has player counts picked, the play had one of those numbers of players.
 - If the challenge has places picked, the play has one of those places on it.
 - With **Hardcore Mode** on, the play is from the day you created the challenge or later.
 - For **X Games Y Times** and **Old Favourites**, the game is one of the **Included Games**, if you picked any.
