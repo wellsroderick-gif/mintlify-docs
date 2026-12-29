@@ -284,6 +284,24 @@ describe("blockers — spent by release proof, never by state", () => {
     assert.equal(notSpent.spent, false);
     assert.match(notSpent.reason, /not in a verified WR-Games release/);
   });
+  it("WR-91427-SMK-2: Done WR-Games blocker with commander-release-step is spent without release proof", () => {
+    const emptyCtx = { releases: [], mergedKeys: new Set() };
+    const spent = blockerSpent(
+      { identifier: "WR-56934", stateType: "completed", labels: ["commander-release-step"] },
+      emptyCtx,
+    );
+    assert.equal(spent.spent, true);
+    assert.match(spent.reason, /commander-release-step label/);
+    const notSpent = blockerSpent({ identifier: "WR-56934", stateType: "completed", labels: [] }, emptyCtx);
+    assert.equal(notSpent.spent, false);
+    assert.match(notSpent.reason, /not in a verified WR-Games release/);
+  });
+  it("completed without auto-merged, commander-release-step, or manifest proof stays not spent", () => {
+    const emptyCtx = { releases: [], mergedKeys: new Set() };
+    const r = blockerSpent({ identifier: "WR-5000", stateType: "completed", labels: ["Improvement"] }, emptyCtx);
+    assert.equal(r.spent, false);
+    assert.match(r.reason, /not in a verified WR-Games release/);
+  });
   it("a CANCELED WR-Games blocker is NOT spent", () => {
     assert.equal(blockerSpent({ identifier: "WR-5000", stateType: "canceled", labels: [] }, ctx).spent, false);
   });

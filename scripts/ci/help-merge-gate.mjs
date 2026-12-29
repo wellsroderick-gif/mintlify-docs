@@ -248,8 +248,9 @@ export function judgeMergeable(pr) {
 
 /**
  * Is ONE blocker spent? By its own repo's release rule, never by state alone.
- *   - no `repo:*` label (WR-Games): a verified WR-Games release proves it, or Done with `auto-merged`
- *     (develop-shipped while `verify-blocked` blocks release proof);
+ *   - no `repo:*` label (WR-Games): a verified WR-Games release proves it, Done with `auto-merged`
+ *     (develop-shipped while `verify-blocked` blocks release proof), or Done with `commander-release-step`
+ *     (Commander flag-on step with no code);
  *   - `repo:mintlify-docs`: Done AND a merged PR here that names it -- `main` is the live site, so
  *     that merge was its release;
  *   - any other `repo:*` label, or anything unreadable: NOT spent.
@@ -268,6 +269,9 @@ export function blockerSpent(blocker, ctx) {
     }
     if (blocker.stateType === "completed" && (blocker.labels ?? []).includes("auto-merged")) {
       return { spent: true, reason: `${key}: develop-shipped (auto-merged label)` };
+    }
+    if (blocker.stateType === "completed" && (blocker.labels ?? []).includes("commander-release-step")) {
+      return { spent: true, reason: `${key}: commander-release-step label` };
     }
     return { spent: false, reason: `${key}: not in a verified WR-Games release yet (${p.reason})` };
   }
