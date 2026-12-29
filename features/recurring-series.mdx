@@ -11,7 +11,9 @@ If your group meets on a regular schedule (every Thursday, the first Saturday of
 A recurring series is a repeating event schedule that produces individual event pages for each occurrence. Every occurrence is a fully independent event: it has its own event page, its own RSVP list, and its own attendees. Members can RSVP to individual occurrences without committing to the whole series. The series itself has a landing page that displays all upcoming occurrences at a glance so members can plan ahead.
 
 <Note>
-  Every plan can run recurring series. On the Free plan, choose **Weekly**, **Every 2 weeks**, or **Monthly** patterns. **Daily** patterns require <Badge color="orange" size="sm">Standard</Badge> or higher. A group's plan comes from its Organizer, who can change it in **Settings → Subscription**.
+  Every plan can run recurring series. On the Free plan, choose **Weekly**, **Monthly**, or **Yearly**. **Daily** patterns require <Badge color="orange" size="sm">Standard</Badge> or higher. A group's plan comes from its Organizer, who can change it in **Settings → Subscription**.
+
+  Only events hosted by a group or a venue can repeat. An event you host on your own can't.
 </Note>
 
 ## Creating a Recurring Series
@@ -21,7 +23,7 @@ A recurring series is a repeating event schedule that produces individual event 
     From your group dashboard, click **Create Event** and choose your event type: Open Game Night, Custom Event, or Game Session.
   </Step>
   <Step title="Turn On Recurring Series and Choose a Pattern">
-    Switch **Recurring Series** on. Under **Recurrence pattern**, pick **Daily**, **Weekly**, **Monthly**, or **Yearly**, then set how far apart the events fall: every week, every 2 weeks, every 3 months. On the Free plan, **Daily** is not available; weekly, every-other-week, and monthly patterns work on every plan.
+    Switch **Recurring Series** on. Under **Recurrence pattern**, pick **Daily**, **Weekly**, **Monthly**, or **Yearly**, then set how far apart the events fall: every week, every 2 weeks, every 3 months. **Daily** isn't available on the Free plan. The other three work on every plan.
 
     <Tabs>
       <Tab title="Weekly">
@@ -53,7 +55,7 @@ A recurring series is a repeating event schedule that produces individual event 
 
 ## Editing a Series
 
-When you change an occurrence (the description, the time, the venue), WR-Games asks how far the change should reach:
+Open any upcoming date in the series, then open the **Manage** menu and select **Edit this Event or Series**. WR-Games asks how far your change should reach:
 
 - **This event only**: just the date you're on. Every other occurrence stays put.
 - **This and all following**: the date you're on and every occurrence after it.
@@ -121,25 +123,33 @@ If the new spacing would push occurrences past the date the series is set to end
 
 ## How Many Upcoming Events You See
 
-A series keeps around six upcoming events on the board at a time, whichever cadence it runs on. It doesn't add a new one every time one passes. It waits until about four are left, then tops back up to six.
+How many you see depends on how the series is set up:
 
-A count that moves on its own isn't a fault. If you counted six a while back and four today, the next top-up hasn't run yet.
+| Series | Upcoming Events |
+| :-- | :-- |
+| Daily, weekly, or monthly | Nine |
+| Yearly | Three |
+| Set to end **After N occurrences** | All of them, created when you publish |
 
-The exception is a series you set to end after a specific number of events. Those are all created up front, so you see the whole run rather than a rolling six.
+When a date passes, or you cancel one, WR-Games adds a new one at the end to keep the number up. It checks once a day, so you might see one fewer for a short while.
+
+A series with an **End by** date shows fewer as that date gets close, because nothing is added after it. A series set to end **After N occurrences** doesn't replace dates you cancel.
 
 ## Canceling Occurrences
 
-You can cancel individual dates or shut down the entire series from any occurrence page or the series landing page:
+You can cancel one date or end the whole series. Both start from the **Manage** menu on the page of any upcoming date in the series.
 
 <Columns cols={2}>
   <Card title="Cancel a Single Date" icon="calendar-x">
-    Cancel one occurrence when you need to skip a specific week. Attendees who RSVPd to that date are notified automatically.
+    Open the date you want to skip, then select **Cancel this event** in the **Manage** menu. Everyone who's Going or on the waitlist for that date is notified.
   </Card>
 
   <Card title="Cancel All Remaining Dates" icon="ban">
-    End the series early by cancelling all upcoming occurrences at once. WR-Games notifies every affected attendee in a single action, and the message tells them the whole series has ended rather than naming one date.
+    Select **Edit this Event or Series**, then **Cancel this series**. Every upcoming date is cancelled and no new ones are added. The message people get says the whole series has ended.
   </Card>
 </Columns>
+
+**Cancel this series** leaves the dates visible, marked **Cancelled**. **Cancel and delete this series** also removes them from view. Past events don't change either way.
 
 <Note>
   Ending the whole series takes a host of the series itself, or a group member who can manage events. If you were added as a host on one date only, **Cancel this series** and **Cancel and delete this series** won't appear for you.
