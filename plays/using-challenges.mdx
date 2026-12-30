@@ -21,7 +21,7 @@ A challenge is a goal for your plays, such as playing 10 games 10 times each. Yo
     Pick a template to start with the goal filled in, or pick a type under **Custom** to set it up yourself.
   </Step>
   <Step title="Fill In the Settings">
-    Give it a name and set its goal. **Every Game in Collection** and **Reach Next H-Index** work out the goal for you, and **A Game Every Day** needs a start and end date. You can also set dates, player counts, places and **Hardcore Mode**.
+    Give it a name and set its goal. **Every Game in Collection** and **Reach Next H-Index** work out the goal for you, and **A Game Every Day** needs a start and end date. For **X Games Y Times** and **Old Favourites**, you also [choose the games](#choosing-the-games). You can also set dates, player counts, places and **Hardcore Mode**.
   </Step>
   <Step title="Create It">
     Select **Create Challenge**. On a phone, the button says **Create**.
@@ -59,10 +59,28 @@ A challenge is a goal for your plays, such as playing 10 games 10 times each. Yo
 The settings you see depend on the type of challenge.
 
 - **Starts On** and **Ends On** count only the plays between those dates. A challenge with no end date never expires. **Reach Next H-Index** and **Cost per Play Target** count plays from any date.
-- **Included Games** lets you choose the games yourself, for **X Games Y Times** and **Old Favourites**.
+- **Games to Track** sets how games are chosen for **X Games Y Times**. See [Choosing the Games](#choosing-the-games).
+- **Included Games** are the games you add yourself, for **X Games Y Times** and **Old Favourites**.
 - **Player Counts** counts only plays with the numbers of players you pick.
 - **Locations** counts only plays at the places you pick.
-- **Hardcore Mode** counts only plays on or after the day you create the challenge. You can't change it once the challenge is created. It doesn't affect **Cost per Play Target**.
+- **Hardcore Mode** counts only plays on or after the day you create the challenge. You can't change it once the challenge is created. On **X Games Y Times** and **Old Favourites**, the games are locked, too. It doesn't affect **Cost per Play Target**.
+
+### Choosing the Games
+
+For **X Games Y Times**, including **10 Games, 10 Times**, choose an option next to **Games to Track**.
+
+| Choose | Which Games Count |
+| :-- | :-- |
+| **Auto-fill** | Your most played games that fit the challenge, updated as you play |
+| **Pick** | Only the games you add under **Included Games** |
+
+New challenges start on **Auto-fill**. To leave a game out, add it under **Excluded Games**. On **Pick**, add at least one game.
+
+**Old Favourites** doesn't have **Auto-fill**. Add at least one game under **Included Games**.
+
+You can change the games later in the challenge's **Settings**. If you switch from **Pick** to **Auto-fill** and save, the games you picked are cleared. Switching the other way clears your **Excluded Games**.
+
+With **Hardcore Mode** on, you always pick the games yourself, and the list locks once you create the challenge. For **X Games Y Times**, you can add more games than your goal needs. The ones you play most count, and the rest are reserves.
 
 ### Counting Only Certain Player Counts
 
@@ -94,7 +112,7 @@ Open a challenge to see your progress and the plays that count toward it. If you
 
 From there you can also:
 
-- **Change it.** Select **Settings** to edit the name, goal, dates, player counts or places.
+- **Change it.** Select **Settings** to edit the name, goal, games, dates, player counts or places.
 - **Share it.** Select **Share Card**.
 - **Keep going.** When you reach the goal on **X Games Y Times**, **10 Games, 10 Times**, **X Plays**, **New to Me** or **Cost per Play Target**, select **Raise Goal** to set a new one. On **Reach Next H-Index**, select **Start Next Challenge**.
 - **Delete it.** The challenge leaves your list, and your plays stay in your history.
@@ -103,7 +121,7 @@ From there you can also:
 
 Challenges in your BG Stats backup come in with your plays, marked **Imported from BG Stats**. If you change one here, it's marked **Edited on WR-Games**, and later imports leave your version alone.
 
-An imported challenge keeps the player counts and locations set in BG Stats, so it has no **Player Counts** or **Locations** row. If one shows 0 progress after you use **Reset mappings**, import your backup again and match its locations.
+An imported challenge keeps the games, player counts and locations set in BG Stats, so you can't change those here. If one shows 0 progress after you use **Reset mappings**, import your backup again and match its locations.
 
 ## My Play Isn't Counting
 
@@ -113,7 +131,10 @@ Check these on the play and in the challenge's **Settings**:
 - If the challenge has player counts picked, the play had one of those numbers of players.
 - If the challenge has places picked, the play has one of those places on it.
 - With **Hardcore Mode** on, the play is from the day you created the challenge or later.
-- For **X Games Y Times** and **Old Favourites**, the game is one of the **Included Games**, if you picked any.
+- On **Old Favourites**, or **X Games Y Times** with **Pick**, the game is one of the **Included Games**.
+- On **Auto-fill**, the game isn't one of the **Excluded Games**, and it's among your most played.
+
+If the challenge says it has no games, select **Add Games** and add at least one.
 
 <Columns cols={3}>
   <Card title="Play Logging" icon="pen" href="/features/play-logging">
