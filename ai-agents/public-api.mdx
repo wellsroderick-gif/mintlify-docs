@@ -252,7 +252,7 @@ curl "https://wr-games.com/api/v1/venues/red-bear-brewing-co"
 
 ### List a Group's or Venue's Events
 
-Add `/events` after the group's or venue's `slug`. You get upcoming events, soonest first. Send `when=past` for past ones, most recent first. `limit` and `offset` work here too.
+Add `/events` after the group's or venue's `slug`. You get upcoming events, soonest first. Send `when=past` for past ones, most recent first. `limit` and `offset` work here too. With a member signed in, this also works for the private and hidden groups they belong to.
 
 ```bash
 curl "https://wr-games.com/api/v1/groups/dayton-ohio-eurogamers-doe/events"
@@ -419,10 +419,12 @@ The rules on WR-Games apply to your app too, so an action can be refused even wh
 | `403` | `group_membership_required` | The member needs to join the group first |
 | `403` | `invite_required` | The event is invite-only |
 | `403` | `banned_from_group` | The member is banned from the group |
+| `409` | `join_questions_required` | The group asks join questions. The member needs to join the group with their answers first, then RSVP. |
 | `409` | `rsvp_not_open` | RSVPs haven't opened yet |
 | `409` | `rsvp_closed` | RSVPs have closed |
 | `409` | `waitlist_closed` | The event is full and has already started |
 | `409` | `event_not_open` | The event isn't published, was cancelled or is over |
+| `409` | `rsvp_on_meetup` | The event is joined on Meetup, not on WR-Games |
 | `409` | `sole_host` | The only host can't leave their own event |
 
 Other actions have their own codes, and every one comes with a `message` and `hint`.
