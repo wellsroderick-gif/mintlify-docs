@@ -1,0 +1,87 @@
+name: Refresh OpenAPI spec
+
+# WR-92156. Keeps openapi/wr-games-public-api-v1.json, the saved copy the API reference is built
+# from, equal to https://wr-games.com/api/v1/openapi.json. When the copy differs, this commits that
+# one file to main, and Mintlify redeploys the help center from the push.
+#
+#   repository_dispatch  help-openapi-refresh, sent by WR-Games after a verified release (WR-91656)
+#   schedule             weekly backstop, for a signal that never arrived
+#   workflow_dispatch    by hand
+#
+# Every trigger runs this file and the script as they are on main, so no PR's code runs here. The
+# dispatch payload is text for the log only: it reaches the shell through env:, never inside a run:
+# line. The write token is given to the push step alone. There is no other secret.
+
+on:
+  repository_dispatch:
+    types: [help-openapi-refresh]
+  schedule:
+    - cron: "41 9 * * 1"
+  workflow_dispatch:
+
+# One run at a time, and a run that has started always finishes.
+concurrency:
+  group: refresh-openapi-spec
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  refresh:
+    # hosted-runner: (b) public repo — standard hosted runners are free here, and GitHub advises against self-hosted runners on public repos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Log what started this run
+        env:
+          EVENT: ${{ github.event_name }}
+          REASON: ${{ github.event.client_payload.reason }}
+          RELEASE_SHA: ${{ github.event.client_payload.sha }}
+          SOURCE: ${{ github.event.client_payload.source }}
+        # %q keeps a payload value on one line, so it cannot start a workflow command.
+        run: printf 'event=%q reason=%q sha=%q source=%q\n' "$EVENT" "$REASON" "$RELEASE_SHA" "$SOURCE"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      # The script exits 0 when the copy already matches, 2 when it updated the copy, and 1 on a
+      # real failure, which leaves the copy as it was.
+      - name: Download the live document
+        id: refresh
+        run: |
+          code=0
+          node scripts/openapi/refresh-from-live.mjs || code=$?
+          case "$code" in
+            0) echo "changed=false" >> "$GITHUB_OUTPUT" ;;
+            2) echo "changed=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
+
+      - name: Commit the new copy to main
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the saved API document from wr-games.com" -- openapi/wr-games-public-api-v1.json
+          # Another push can land on main between the checkout and here, so catch up and try again.
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "push attempt $attempt was refused; catching up with main"
+            git fetch origin main
+            git rebase FETCH_HEAD
+          done
+          echo "::error::could not push the new copy to main after 3 attempts"
+          exit 1
