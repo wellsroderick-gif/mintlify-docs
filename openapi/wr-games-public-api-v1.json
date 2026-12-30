@@ -304,7 +304,7 @@
             "in": "query",
             "name": "sort",
             "schema": {
-              "description": "upcoming (soonest first, the default), newest (most recently posted), trending or recommended (most people going), or nearest (closest to the place).",
+              "description": "upcoming (soonest first, the default), newest (most recently posted), trending or recommended (most people going), or nearest (closest to the place). With near, nearest goes by each event's city, as on the Events page, so distance_miles can go up and down in the list; with lat and lng it goes by distance_miles.",
               "example": "upcoming",
               "type": "string",
               "enum": [
@@ -315,7 +315,7 @@
                 "recommended"
               ]
             },
-            "description": "upcoming (soonest first, the default), newest (most recently posted), trending or recommended (most people going), or nearest (closest to the place)."
+            "description": "upcoming (soonest first, the default), newest (most recently posted), trending or recommended (most people going), or nearest (closest to the place). With near, nearest goes by each event's city, as on the Events page, so distance_miles can go up and down in the list; with lat and lng it goes by distance_miles."
           },
           {
             "in": "query",
@@ -410,7 +410,7 @@
       "post": {
         "operationId": "create_event",
         "summary": "Create an event",
-        "description": "Create and publish a board game event as the connected member: a personal event they host, or an event of a group they can create events in (group_slug). Give the title, start_at and optional end_at as ISO 8601 times with a UTC offset, the IANA timezone, and either a place (venue_slug, or address and city) or is_online. As in the site's event wizard you can also set guests (allow_guests, max_guests_per_rsvp), an RSVP window (rsvp_opens_at, rsvp_closes_at), a cover from a game's box art (cover_game_id; no image file can be sent), the expansions a game session plays with its game (expansion_ids), co-hosts for a group event (co_host_slugs), and for a personal event visibility invite_only with invitations (invitee_slugs, invitee_emails; by slug only the member's friends and members of groups they manage, anyone else by email). The wizard's rules apply: a personal game session for 2 or fewer takes no guests, guests are capped, and RSVPs close no later than the start. Plan limits and event credits apply as on the site. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
+        "description": "Create and publish a board game event as the connected member: a personal event they host, or an event of a group they can create events in (group_slug). Give the title, start_at and optional end_at as ISO 8601 times with a UTC offset, the IANA timezone, and either a place (venue_slug, or address and city) or is_online. As in the site's event wizard you can also set guests (allow_guests, max_guests_per_rsvp), an RSVP window (rsvp_opens_at, rsvp_closes_at), a cover from a game's box art (cover_game_id) or from an image the member already uploaded to WR-Games (cover_image; no image file can be sent), the expansions a game session plays with its game (expansion_ids), co-hosts for a group event (co_host_slugs), and for a personal event visibility invite_only with invitations (invitee_slugs, invitee_emails; by slug only the member's friends and members of groups they manage, anyone else by email). The wizard's rules apply: a personal game session for 2 or fewer takes no guests, guests are capped, and RSVPs close no later than the start. Plan limits and event credits apply as on the site. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
         "tags": [
           "account"
         ],
@@ -614,6 +614,13 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100
+                  },
+                  "cover_image": {
+                    "description": "Set the event's cover to an image you already uploaded to WR-Games: the cover_image of one of your own events or groups. Another member's image or an outside web address is refused. No image file can be sent. Send this or cover_game_id, not both.",
+                    "example": "https://etokklncyjvzpunyndal.supabase.co/storage/v1/object/public/group-covers/events/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002.webp",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
                   },
                   "co_host_slugs": {
                     "description": "For a group event: the co-hosts, by member profile slug. Each must be a member of the group. Co-hosts manage the event with the host.",
@@ -919,14 +926,19 @@
       "get": {
         "operationId": "get_event",
         "summary": "Get a board game event",
-        "description": "Get one public board game event by its slug: when and where it happens, who hosts it, the game and its expansions, and how many spots are taken. Online events never include their meeting link.",
+        "description": "Get one board game event by its slug: when and where it happens, who hosts it, the game and its expansions, and how many spots are taken. Works signed out for public events. A connected WR-Games account also gets the events that member can open on the site, including those of private and hidden groups they belong to; any other event answers not found. Online events never include their meeting link.",
         "tags": [
           "events"
         ],
-        "security": [],
+        "security": [
+          {},
+          {
+            "wrGamesAccessToken": []
+          }
+        ],
         "x-wr-side": "read-only",
         "x-wr-stability": "beta",
-        "x-wr-plan-key": "agent.public",
+        "x-wr-plan-key": "agent.member.get_event",
         "x-wr-rate-class": "public",
         "parameters": [
           {
@@ -964,8 +976,28 @@
               }
             }
           },
+          "401": {
+            "description": "No WR-Games access token, or one that is not valid. The WWW-Authenticate header names the sign-in metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused for this member: plan_required (the operation needs a higher plan; the message names it).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "No public item matches the address.",
+            "description": "No item the member can see matches the address.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1019,7 +1051,7 @@
       "patch": {
         "operationId": "edit_event",
         "summary": "Edit an event",
-        "description": "Change a WR-Games event the connected member hosts or manages, by its slug: its title, description, start or end, its place (online, a venue, or an address), capacity, game, a game session's expansions, guests, RSVP window, cover (a game's box art; no image file can be sent), co-hosts of a group event, or the visibility and invitations of a personal event (by slug only the member's friends and members of groups they manage, anyone else by email). Only the fields sent change, and the site's event wizard rules apply. Moving the start keeps the event's length unless end_at is sent too. For an event in a recurring series, series_scope chooses what changes: this event only (the default), this event and every later one, or every upcoming event; the series keeps its schedule pattern. An event that has started cannot have its start moved, and one that has ended cannot be edited. Needs a connected WR-Games account with Join and Host Events access.",
+        "description": "Change a WR-Games event the connected member hosts or manages, by its slug: its title, description, start or end, its place (online, a venue, or an address), capacity, game, a game session's expansions, guests, RSVP window, cover (a game's box art or an image the member already uploaded to WR-Games; no image file can be sent), co-hosts of a group event, or the visibility and invitations of a personal event (by slug only the member's friends and members of groups they manage, anyone else by email). Only the fields sent change, and the site's event wizard rules apply. Moving the start keeps the event's length unless end_at is sent too. For an event in a recurring series, series_scope chooses what changes: this event only (the default), this event and every later one, or every upcoming event; the series keeps its schedule pattern. An event that has started cannot have its start moved, and one that has ended cannot be edited. Needs a connected WR-Games account with Join and Host Events access.",
         "tags": [
           "account"
         ],
@@ -1231,6 +1263,20 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cover_image": {
+                    "description": "Set the event's cover to an image you already uploaded to WR-Games: the cover_image of one of your own events or groups. Another member's image or an outside web address is refused. No image file can be sent. Send this or cover_game_id, not both. null removes the cover.",
+                    "example": "https://etokklncyjvzpunyndal.supabase.co/storage/v1/object/public/group-covers/events/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002.webp",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
                       },
                       {
                         "type": "null"
@@ -2013,7 +2059,7 @@
       "patch": {
         "operationId": "update_group_settings",
         "summary": "Change a group's settings",
-        "description": "Change a WR-Games group's settings, by the group's slug: its name, description, home city (\"City, ST\", with optional lat and lng), who can see it (public, private or hidden; it can only become more private, and hidden needs a Standard plan or above), its slug (up to 3 changes), cover or header image (a URL of an image already uploaded to WR-Games, or null to remove it), how people join, experience level, how often it meets, what kind of group it is, and the switches on the group's Apps and Section Privacy settings. Only the fields sent change. Section privacy can be changed only on a public group, and Analytics and Public ratings need the organizer on a Standard plan or higher, as on the site. Fields are saved in two steps, as on the site: the group's details, then its switches. Group tags are not offered. Only members whose role lets them manage the group's settings can. Needs a connected WR-Games account with Groups and Posts access.",
+        "description": "Change a WR-Games group's settings, by the group's slug: its name, description, home city (\"City, ST\", with optional lat and lng), who can see it (public, private or hidden; it can only become more private, and hidden needs a Standard plan or above), its slug (up to 3 changes), cover or header image (a URL of an image already uploaded to WR-Games, or null to remove it), how people join, experience level, how often it meets, what kind of group it is, and the switches on the group's Apps and Section Privacy settings. Only the fields sent change. Two changes cannot be undone: making the group more private, and turning Schedule Finder off while it has polls (they are archived and do not come back). For those the first call changes nothing and answers confirmation_required, and only if the member says yes should the same call be sent again with member_confirmed true. Section privacy can be changed only on a public group, and Analytics and Public ratings need the organizer on a Standard plan or higher, as on the site. Fields are saved in two steps, as on the site: the group's details, then its switches. Group tags are not offered. Only members whose role lets them manage the group's settings can. Needs a connected WR-Games account with Groups and Posts access.",
         "tags": [
           "account"
         ],
@@ -2049,6 +2095,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "member_confirmed": {
+                    "description": "Send true only after the member has been told what would be lost and has said to go ahead. Leave it out the first time: the tool then changes nothing when something would be lost, and answers with what that is.",
+                    "example": true,
+                    "type": "boolean"
+                  },
                   "name": {
                     "type": "string",
                     "minLength": 1,
@@ -2351,14 +2402,19 @@
       "get": {
         "operationId": "list_group_events",
         "summary": "List a group's board game events",
-        "description": "List one public board game group's events by the group's slug: upcoming, soonest first, or past, most recent first. Page with offset. Private and hidden groups answer not found.",
+        "description": "List one board game group's events by the group's slug: upcoming, soonest first, or past, most recent first. Page with offset. Works signed out for public groups. A connected WR-Games account also gets the events of the private and hidden groups that member belongs to; any other private or hidden group answers not found.",
         "tags": [
           "groups"
         ],
-        "security": [],
+        "security": [
+          {},
+          {
+            "wrGamesAccessToken": []
+          }
+        ],
         "x-wr-side": "read-only",
         "x-wr-stability": "beta",
-        "x-wr-plan-key": "agent.public",
+        "x-wr-plan-key": "agent.member.list_group_events",
         "x-wr-rate-class": "public",
         "parameters": [
           {
@@ -2437,8 +2493,28 @@
               }
             }
           },
+          "401": {
+            "description": "No WR-Games access token, or one that is not valid. The WWW-Authenticate header names the sign-in metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused for this member: plan_required (the operation needs a higher plan; the message names it).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "No public item matches the address.",
+            "description": "No item the member can see matches the address.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2567,6 +2643,18 @@
               ]
             },
             "description": "Whether expansions are listed. The directory lists them by default."
+          },
+          {
+            "in": "query",
+            "name": "players",
+            "schema": {
+              "description": "Only games that play with this many people.",
+              "example": 4,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "description": "Only games that play with this many people."
           },
           {
             "in": "query",
@@ -3170,7 +3258,7 @@
                     "type": "object",
                     "properties": {
                       "monday": {
-                        "description": "One day: open and close as HH:mm (24-hour), or both null (or leave the day out) when closed.",
+                        "description": "One day: open and close as HH:mm (24-hour); send the day with both times null when closed.",
                         "example": {
                           "open": "11:00",
                           "close": "22:00"
@@ -3178,7 +3266,6 @@
                         "type": "object",
                         "properties": {
                           "open": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3190,7 +3277,6 @@
                             ]
                           },
                           "close": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3204,7 +3290,7 @@
                         }
                       },
                       "tuesday": {
-                        "description": "One day: open and close as HH:mm (24-hour), or both null (or leave the day out) when closed.",
+                        "description": "One day: open and close as HH:mm (24-hour); send the day with both times null when closed.",
                         "example": {
                           "open": "11:00",
                           "close": "22:00"
@@ -3212,7 +3298,6 @@
                         "type": "object",
                         "properties": {
                           "open": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3224,7 +3309,6 @@
                             ]
                           },
                           "close": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3238,7 +3322,7 @@
                         }
                       },
                       "wednesday": {
-                        "description": "One day: open and close as HH:mm (24-hour), or both null (or leave the day out) when closed.",
+                        "description": "One day: open and close as HH:mm (24-hour); send the day with both times null when closed.",
                         "example": {
                           "open": "11:00",
                           "close": "22:00"
@@ -3246,7 +3330,6 @@
                         "type": "object",
                         "properties": {
                           "open": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3258,7 +3341,6 @@
                             ]
                           },
                           "close": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3272,7 +3354,7 @@
                         }
                       },
                       "thursday": {
-                        "description": "One day: open and close as HH:mm (24-hour), or both null (or leave the day out) when closed.",
+                        "description": "One day: open and close as HH:mm (24-hour); send the day with both times null when closed.",
                         "example": {
                           "open": "11:00",
                           "close": "22:00"
@@ -3280,7 +3362,6 @@
                         "type": "object",
                         "properties": {
                           "open": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3292,7 +3373,6 @@
                             ]
                           },
                           "close": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3306,7 +3386,7 @@
                         }
                       },
                       "friday": {
-                        "description": "One day: open and close as HH:mm (24-hour), or both null (or leave the day out) when closed.",
+                        "description": "One day: open and close as HH:mm (24-hour); send the day with both times null when closed.",
                         "example": {
                           "open": "11:00",
                           "close": "22:00"
@@ -3314,7 +3394,6 @@
                         "type": "object",
                         "properties": {
                           "open": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3326,7 +3405,6 @@
                             ]
                           },
                           "close": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3340,7 +3418,7 @@
                         }
                       },
                       "saturday": {
-                        "description": "One day: open and close as HH:mm (24-hour), or both null (or leave the day out) when closed.",
+                        "description": "One day: open and close as HH:mm (24-hour); send the day with both times null when closed.",
                         "example": {
                           "open": "11:00",
                           "close": "22:00"
@@ -3348,7 +3426,6 @@
                         "type": "object",
                         "properties": {
                           "open": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3360,7 +3437,6 @@
                             ]
                           },
                           "close": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3374,7 +3450,7 @@
                         }
                       },
                       "sunday": {
-                        "description": "One day: open and close as HH:mm (24-hour), or both null (or leave the day out) when closed.",
+                        "description": "One day: open and close as HH:mm (24-hour); send the day with both times null when closed.",
                         "example": {
                           "open": "11:00",
                           "close": "22:00"
@@ -3382,7 +3458,6 @@
                         "type": "object",
                         "properties": {
                           "open": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3394,7 +3469,6 @@
                             ]
                           },
                           "close": {
-                            "default": null,
                             "anyOf": [
                               {
                                 "type": "string",
@@ -3408,7 +3482,7 @@
                         }
                       }
                     },
-                    "description": "Opening hours by weekday. At least one day must be open."
+                    "description": "Opening hours by weekday. Send all seven days. At least one day must be open."
                   },
                   "hours_notes": {
                     "description": "Notes on the hours, up to 500 characters.",
@@ -4782,7 +4856,7 @@
       "post": {
         "operationId": "rsvp_to_event",
         "summary": "RSVP to an event",
-        "description": "RSVP the connected member as going to a WR-Games event by its slug, with an optional number of guests. If the event is full and has not started, the member goes on the waitlist instead, and the result says so. Once a full event has started the waitlist is closed, and the RSVP is turned down with an error. A draft, cancelled, past or ended event turns the RSVP down too. If the event belongs to a group anyone can join, RSVPing also joins the member to that group, as it does on the site. If the group needs approval, the member has to be approved first (use request_to_join_group), and the RSVP is turned down until then. Guests are limited to the event's maximum per RSVP, and never more than 10. When the event no longer allows guests, the member can keep or lower the guests they already have but cannot add more. Game Sessions for 2 or fewer players allow no guests. Calling it again updates the guest count. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
+        "description": "RSVP the connected member as going to a WR-Games event by its slug, with an optional number of guests. If the event is full and has not started, the member goes on the waitlist instead, and the result says so. Once a full event has started the waitlist is closed, and the RSVP is turned down with an error. A draft, cancelled, past or ended event turns the RSVP down too. An event that is joined on Meetup turns the RSVP down and gives the Meetup link: any event of a Meetup listing nobody has claimed, and any Meetup event of a group whose members RSVP on Meetup. If the event belongs to a group anyone can join, RSVPing also joins the member to that group, as it does on the site. If the group needs approval, the member has to be approved first (use request_to_join_group), and the RSVP is turned down until then. Guests are limited to the event's maximum per RSVP, and never more than 10. When the event no longer allows guests, the member can keep or lower the guests they already have but cannot add more. Game Sessions for 2 or fewer players allow no guests. Calling it again updates the guest count. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
         "tags": [
           "account"
         ],
@@ -4951,7 +5025,7 @@
       "delete": {
         "operationId": "cancel_rsvp",
         "summary": "Cancel my RSVP",
-        "description": "Cancel the connected member's RSVP to a WR-Games event by its slug, so they are no longer going or waitlisted. Cancelling also gives up any tables the member leads, their seats, the games they listed to bring, and their game votes. If the event is full, someone on the waitlist may take the spot, and they are told. Changing an RSVP right before an event starts, or after it has started, hurts the member's Trust Score, so cancel as early as possible. The only host of an event cannot cancel. Needs a connected WR-Games account with Join and Host Events access.",
+        "description": "Cancel the connected member's RSVP to a WR-Games event by its slug, so they are no longer going or waitlisted. Cancelling also gives up any tables the member leads, their seats, the games they listed to bring, and their game votes. If the event is full, someone on the waitlist may take the spot, and they are told. When the member leads a table, or holds a spot while people are waitlisted, the first call changes nothing and answers confirmation_required with what would be lost: tell the member, and only if they say yes send the same call again with member_confirmed true. A plain cancel with nothing to lose finishes in one call. Changing an RSVP right before an event starts, or after it has started, hurts the member's Trust Score, so cancel as early as possible. The only host of an event cannot cancel. Needs a connected WR-Games account with Join and Host Events access.",
         "tags": [
           "account"
         ],
@@ -4965,6 +5039,20 @@
         "x-wr-plan-key": "agent.member.cancel_rsvp",
         "x-wr-rate-class": "public",
         "parameters": [
+          {
+            "in": "query",
+            "name": "member_confirmed",
+            "schema": {
+              "description": "Send true only after the member has been told what would be lost and has said to go ahead. Leave it out the first time: the tool then changes nothing when something would be lost, and answers with what that is.",
+              "example": "true",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "Send true only after the member has been told what would be lost and has said to go ahead. Leave it out the first time: the tool then changes nothing when something would be lost, and answers with what that is."
+          },
           {
             "in": "path",
             "name": "slug",
@@ -7788,7 +7876,7 @@
       "patch": {
         "operationId": "set_group_role_permissions",
         "summary": "Set what each role can do",
-        "description": "Set what each standard role can do in a WR-Games group, by the group's slug, as the Roles section of the group's settings saves it: for co-organizer, moderator, event_planner and member, permission names each true or false. It replaces what the group had. On Standard and Pro plans, you can change what each role can do. Only the Organizer and Co-Organizers can. Needs a connected WR-Games account with Groups and Posts access.",
+        "description": "Set what each standard role can do in a WR-Games group, by the group's slug, as the Roles section of the group's settings saves it: for co-organizer, moderator, event_planner and member, permission names each true or false. It replaces everything the group had, and no tool reads the old settings back, so the previous permissions are lost for good. Groups on every plan can change what each role can do. Only the Organizer and Co-Organizers can. Needs a connected WR-Games account with Groups and Posts access.",
         "tags": [
           "account"
         ],
@@ -7797,7 +7885,7 @@
             "wrGamesAccessToken": []
           }
         ],
-        "x-wr-side": "change",
+        "x-wr-side": "destructive",
         "x-wr-stability": "beta",
         "x-wr-plan-key": "agent.member.set_group_role_permissions",
         "x-wr-rate-class": "public",
@@ -10315,7 +10403,7 @@
       "post": {
         "operationId": "create_event_series",
         "summary": "Create a recurring event series",
-        "description": "Create and publish a recurring series of events for a group the connected member can create events in (group_slug), as the site's event wizard does: the first event's details as for create_event, plus how it repeats (daily, weekly on chosen days, monthly or yearly, every 1 to 99 periods) and when it ends (never, after 1 to 99 events, or on a date). Guests, the RSVP window, a cover from a game's box art (no image file can be sent), a game session's expansions and co-hosts can be set as for create_event. Daily series need a paid plan, as on the site. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
+        "description": "Create and publish a recurring series of events for a group the connected member can create events in (group_slug), as the site's event wizard does: the first event's details as for create_event, plus how it repeats (daily, weekly on chosen days, monthly or yearly, every 1 to 99 periods) and when it ends (never, after 1 to 99 events, or on a date). Guests, the RSVP window, a cover from a game's box art or an image the member already uploaded to WR-Games (no image file can be sent), a game session's expansions and co-hosts can be set as for create_event. Daily series need a paid plan, as on the site. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
         "tags": [
           "account"
         ],
@@ -10519,6 +10607,13 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100
+                  },
+                  "cover_image": {
+                    "description": "Set the event's cover to an image you already uploaded to WR-Games: the cover_image of one of your own events or groups. Another member's image or an outside web address is refused. No image file can be sent. Send this or cover_game_id, not both.",
+                    "example": "https://etokklncyjvzpunyndal.supabase.co/storage/v1/object/public/group-covers/events/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002.webp",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
                   },
                   "co_host_slugs": {
                     "description": "For a group event: the co-hosts, by member profile slug. Each must be a member of the group. Co-hosts manage the event with the host.",
@@ -14375,7 +14470,7 @@
       "post": {
         "operationId": "block_member",
         "summary": "Block a member",
-        "description": "Block another WR-Games member for the connected member, by the slug of their profile page. A blocked member cannot send the member friend requests or messages, as on the site. Blocking a friend also ends the friendship, the same as Unfriend, and removes the plays each was only linked to. Blocking someone already blocked changes nothing. Needs a connected WR-Games account with Friends access and an idempotency key.",
+        "description": "Block another WR-Games member for the connected member, by the slug of their profile page. A blocked member cannot send the member friend requests or messages, as on the site. Blocking a friend also ends the friendship, the same as Unfriend, and removes the plays each was only linked to. Blocking someone already blocked changes nothing. When the member is friends with them, the first call changes nothing and answers confirmation_required: tell the member the friendship ends and unblocking does not bring it back, and only if they say yes send the same call again with member_confirmed true. Needs a connected WR-Games account with Friends access and an idempotency key.",
         "tags": [
           "account"
         ],
@@ -14389,6 +14484,20 @@
         "x-wr-plan-key": "agent.member.block_member",
         "x-wr-rate-class": "public",
         "parameters": [
+          {
+            "in": "query",
+            "name": "member_confirmed",
+            "schema": {
+              "description": "Send true only after the member has been told what would be lost and has said to go ahead. Leave it out the first time: the tool then changes nothing when something would be lost, and answers with what that is.",
+              "example": "true",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "Send true only after the member has been told what would be lost and has said to go ahead. Leave it out the first time: the tool then changes nothing when something would be lost, and answers with what that is."
+          },
           {
             "in": "path",
             "name": "member",
@@ -19230,7 +19339,7 @@
       "post": {
         "operationId": "sync_bgg_collection",
         "summary": "Sync my BoardGameGeek collection",
-        "description": "Start a sync of the connected member's collection from BoardGameGeek, for the BoardGameGeek username saved in their WR-Games settings, as the site's Sync button does. A sync runs in the background: call get_bgg_sync_status to see when it finishes. One sync runs at a time, and WR-Games allows one successful sync an hour. Needs a connected WR-Games account with Games, Collection and On the Table access and an idempotency key.",
+        "description": "Start a sync of the connected member's collection from BoardGameGeek, for the BoardGameGeek username saved in their WR-Games settings, as the site's Sync button does. A sync deletes synced games that are no longer on BoardGameGeek, and that is not known beforehand, so ask the member first. A sync runs in the background: call get_bgg_sync_status to see when it finishes. One sync runs at a time, and WR-Games allows one successful sync an hour. Needs a connected WR-Games account with Games, Collection and On the Table access and an idempotency key.",
         "tags": [
           "account"
         ],
@@ -19239,7 +19348,7 @@
             "wrGamesAccessToken": []
           }
         ],
-        "x-wr-side": "change",
+        "x-wr-side": "destructive",
         "x-wr-stability": "beta",
         "x-wr-plan-key": "agent.member.sync_bgg_collection",
         "x-wr-rate-class": "public",
@@ -29442,7 +29551,7 @@
       "post": {
         "operationId": "save_event_draft",
         "summary": "Save an event draft",
-        "description": "Save a new event draft as the connected member, as the site's event wizard does with Save Draft: nothing is published and nobody is told. Every field is optional and takes the create_event shape (title, start_at and end_at as ISO 8601 times with a UTC offset, timezone, a place, capacity, game, guests, RSVP window, a cover from a game's box art, co-hosts for a group event), plus how a group event repeats (repeats, repeat_every, repeat_days, monthly_mode, ends, end_after_count, end_date) for a draft to publish as a series. A group draft needs a group the member can create events in (group_slug). Answers the draft's slug, which update_event_draft, publish_event_draft and delete_event_draft take. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
+        "description": "Save a new event draft as the connected member, as the site's event wizard does with Save Draft: nothing is published and nobody is told. Every field is optional and takes the create_event shape (title, start_at and end_at as ISO 8601 times with a UTC offset, timezone, a place, capacity, game, guests, RSVP window, a cover from a game's box art or an image the member already uploaded to WR-Games, co-hosts for a group event), plus how a group event repeats (repeats, repeat_every, repeat_days, monthly_mode, ends, end_after_count, end_date) for a draft to publish as a series. A group draft needs a group the member can create events in (group_slug). Answers the draft's slug, which update_event_draft, publish_event_draft and delete_event_draft take. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
         "tags": [
           "account"
         ],
@@ -29644,6 +29753,13 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100
+                  },
+                  "cover_image": {
+                    "description": "Set the event's cover to an image you already uploaded to WR-Games: the cover_image of one of your own events or groups. Another member's image or an outside web address is refused. No image file can be sent. Send this or cover_game_id, not both.",
+                    "example": "https://etokklncyjvzpunyndal.supabase.co/storage/v1/object/public/group-covers/events/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002.webp",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
                   },
                   "co_host_slugs": {
                     "description": "For a group event: the co-hosts, by member profile slug. Each must be a member of the group. Co-hosts manage the event with the host.",
@@ -30058,6 +30174,20 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cover_image": {
+                    "description": "Set the event's cover to an image you already uploaded to WR-Games: the cover_image of one of your own events or groups. Another member's image or an outside web address is refused. No image file can be sent. Send this or cover_game_id, not both. null removes the cover.",
+                    "example": "https://etokklncyjvzpunyndal.supabase.co/storage/v1/object/public/group-covers/events/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002.webp",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
                       },
                       {
                         "type": "null"
@@ -30661,7 +30791,7 @@
       "post": {
         "operationId": "set_event_status",
         "summary": "Mark an event as past",
-        "description": "Mark a published WR-Games event the connected member hosts or manages as past, by its slug, as the site does. past is the only status this sets: publish a draft with publish_event_draft and cancel with cancel_event. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
+        "description": "Mark a published WR-Games event the connected member hosts or manages as past, by its slug, as the site does. Marking an event past is final and cannot be undone. past is the only status this sets: publish a draft with publish_event_draft and cancel with cancel_event. Needs a connected WR-Games account with Join and Host Events access and an idempotency key.",
         "tags": [
           "account"
         ],
@@ -30670,7 +30800,7 @@
             "wrGamesAccessToken": []
           }
         ],
-        "x-wr-side": "change",
+        "x-wr-side": "destructive",
         "x-wr-stability": "beta",
         "x-wr-plan-key": "agent.member.set_event_status",
         "x-wr-rate-class": "public",
@@ -39756,7 +39886,7 @@
       "get": {
         "operationId": "get_user_recent_locations",
         "summary": "List my recent event locations",
-        "description": "List the places the connected member used for their recent WR-Games events, newest first, as the event form's location picker offers them: label, place, address, city, state and venue. Needs a connected WR-Games account.",
+        "description": "List the places the connected member used for their recent WR-Games events, newest first, as the event form's location picker offers them: label, place, address, city, state, country (country_code, ISO 3166-1 alpha-2, null when not stored) and venue. Needs a connected WR-Games account.",
         "tags": [
           "account"
         ],
@@ -43129,7 +43259,7 @@
       "patch": {
         "operationId": "edit_schedule_poll",
         "summary": "Edit a Schedule Finder poll",
-        "description": "Edit an open Schedule Finder poll by its poll_id: its title, description, answer deadline, automatic pick, games or place, and add or remove times. Its organizer can (the signed-in creator, a member whose group role manages it, or whoever holds its manage_token). Answerers are not told about the edit. Needs a connected WR-Games account with Groups and Posts access.",
+        "description": "Edit an open Schedule Finder poll by its poll_id: its title, description, answer deadline, automatic pick, games or place, and add or remove times. Its organizer can (the signed-in creator, a member whose group role manages it, or whoever holds its manage_token). Answerers are not told about the edit. Removing a time deletes the answers people gave for it: when anyone answered a removed time, the first call changes nothing and answers confirmation_required, and only if the member says yes should the same call be sent again with member_confirmed true. Needs a connected WR-Games account with Groups and Posts access.",
         "tags": [
           "account"
         ],
@@ -43243,6 +43373,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200
+                  },
+                  "member_confirmed": {
+                    "description": "Send true only after the member has been told what would be lost and has said to go ahead. Leave it out the first time: the tool then changes nothing when something would be lost, and answers with what that is.",
+                    "example": true,
+                    "type": "boolean"
                   }
                 }
               }
@@ -45274,6 +45409,10 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "description": "Most results this page could hold."
+          },
+          "close_matches": {
+            "description": "True when no event there matched the search text and these are the ones with the closest names instead.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -46414,6 +46553,10 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "description": "Most results this page could hold."
+          },
+          "close_matches": {
+            "description": "True when no group there matched the search text and these are the ones with the closest names instead.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -46852,11 +46995,16 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "description": "Games matching the search, across all pages."
+          },
+          "close_matches": {
+            "type": "boolean",
+            "description": "True when no game matched the search and these are the games with the closest names instead."
           }
         },
         "required": [
           "data",
-          "total"
+          "total",
+          "close_matches"
         ],
         "additionalProperties": false,
         "description": "Board games matching a search."
@@ -47174,6 +47322,10 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "description": "Most results this page could hold."
+          },
+          "close_matches": {
+            "description": "True when no venue there matched the search text and these are the ones with the closest names instead.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -54893,7 +55045,7 @@
           },
           "notified": {
             "type": "boolean",
-            "description": "The notify choice sent."
+            "description": "True only when the member was sent a notice: notify was true and new games were assigned to another member. False when notify was false, nothing was added, or you assigned the games to yourself."
           }
         },
         "required": [
@@ -57249,6 +57401,13 @@
               "null"
             ]
           },
+          "country_code": {
+            "description": "The country, ISO 3166-1 alpha-2, for example US or GB; null when not stored.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "venue_name": {
             "description": "The venue's name, when the location is a venue.",
             "type": [
@@ -57277,6 +57436,7 @@
           "address",
           "city",
           "state",
+          "country_code",
           "venue_name",
           "venue_url",
           "last_used_at"
