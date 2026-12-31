@@ -252,6 +252,8 @@ Every result has a `slug`. Add it to the search address to get the full details,
 curl "https://wr-games.com/api/v1/venues/red-bear-brewing-co"
 ```
 
+A venue's details include its `phone` and `email`. Either one is `null` if the venue hasn't listed it. Venue searches don't include them, so read the venue's details to get them.
+
 ### List a Group's or Venue's Events
 
 Add `/events` after the group's or venue's `slug`. You get upcoming events, soonest first. Send `when=past` for past ones, most recent first. `limit` and `offset` work here too. With a member signed in, this also works for the private and hidden groups they belong to.
