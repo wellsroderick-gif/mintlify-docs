@@ -278,6 +278,14 @@ Without signing in, you get public event, group and venue details. Private and h
 
 If an event repeats, `series_dates` lists up to 10 of its other upcoming dates. For events from Meetup, `source` is `meetup` and `meetup_url` links to the original page.
 
+Some events from Meetup can be joined on WR-Games, so check `rsvp_on` to see where people RSVP. It's in searches, event lists, changes and an event's details.
+
+| `rsvp_on` | Where People RSVP |
+| :-- | :-- |
+| `meetup` | Only on Meetup. Send them to `meetup_url`. If that's `null`, WR-Games doesn't have the link. |
+| `wr-games` | On WR-Games, even if the event came from Meetup |
+| `null` | WR-Games couldn't tell this time. Send them to the event's `url`. |
+
 A group with a `claim_status` of `unclaimed` is a Meetup listing, so members can't join it on WR-Games.
 
 If an event has a game, `game` gives you its `id`, `name` and `url`, the link to its WR-Games page. To search games with `/games`, or read one game's details with `/games/{id}`, sign a member in first. Any member can use both, whatever their plan.
