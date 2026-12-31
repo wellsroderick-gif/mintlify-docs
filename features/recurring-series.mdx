@@ -1,14 +1,14 @@
 ---
 title: "Recurring Event Series for Regular Game Nights"
 sidebarTitle: "Recurring Series"
-description: "Schedule repeating events on a daily, weekly, monthly, or yearly pattern so your regular game nights run themselves without manual duplication."
+description: "Set up events that repeat daily, weekly, monthly or yearly, then edit, extend or cancel one date or the whole series."
 ---
 
 Does your group meet every Thursday, every other week, or on the first Saturday of the month? Set the schedule once with Recurring Series, and WR-Games creates an event for each date.
 
 ## What a Recurring Series Is
 
-A recurring series is a repeating event schedule that produces individual event pages for each occurrence. Every occurrence is a fully independent event: it has its own event page, its own RSVP list, and its own attendees. Members can RSVP to individual occurrences without committing to the whole series. The series itself has a landing page that displays all upcoming occurrences at a glance so members can plan ahead.
+Each date in a series is its own event, with its own page and its own RSVPs. Members RSVP to the dates they want, not to the whole series. The series also has a page that lists its upcoming dates.
 
 <Note>
   Every plan can run recurring series. On the Free plan, choose **Weekly**, **Monthly**, or **Yearly**. **Daily** patterns require <Badge color="orange" size="sm">Standard</Badge> or higher. A group's plan comes from its Organizer, who can change it in **Settings → Subscription**.
@@ -46,7 +46,7 @@ A recurring series is a repeating event schedule that produces individual event 
     The **End by** date field only opens once you select **End by**, and it clears if you switch to one of the other two.
   </Step>
   <Step title="Check the First Events">
-    **First Events** shows the dates your settings produce. Scan the list and confirm it looks right before you publish. If you picked **End by** and haven't set a date yet, the list waits until you do.
+    **First Events** shows the dates your settings produce. Check that the list looks right before you publish. If you picked **End by** and haven't set a date yet, the list waits until you do.
   </Step>
   <Step title="Publish the Series">
     Finish the remaining steps and select **Publish event**. WR-Games creates the event pages and makes your series landing page live.
@@ -57,17 +57,17 @@ A recurring series is a repeating event schedule that produces individual event 
 
 Open any upcoming date in the series, then open the **Manage** menu and select **Edit this Event or Series**. WR-Games asks how far your change should reach:
 
-- **This event only**: just the date you're on. Every other occurrence stays put.
-- **This and all following**: the date you're on and every occurrence after it.
-- **All upcoming events in the series**: every occurrence still to come.
+- **This event only**: just the date you're on. Every other date stays as it is.
+- **This and all following**: the date you're on and every date after it.
+- **All upcoming events in the series**: every date still to come.
 
-Use **This event only** for one-off adjustments, like a holiday venue change, so the rest of the series isn't disturbed. The two wider scopes reach every occurrence they cover, including any you'd previously moved or edited on their own.
+Use **This event only** for a one-time change, such as a different venue for a holiday. The other two choices change every date they cover, including any you moved or edited on their own.
 
 <Info>
-  A **This event only** change is a one-off, not a lock. The next time you edit with one of the wider scopes, that date is overwritten along with the rest. You'll see a warning before you continue.
+  If you change one date with **This event only**, then later edit with one of the other two choices, that date is overwritten along with the rest. You'll see a warning before you continue.
 </Info>
 
-The wider scopes also set what dates that haven't been created yet will look like, so the series keeps your change going forward. Events that have already happened are never touched by any of the three.
+The other two choices also apply to dates that haven't been created yet. None of the three changes events that have already happened.
 
 ### If You Host Only One Date
 
@@ -78,14 +78,14 @@ If you're a host of one date and don't manage the series, the **Manage** menu sh
 A series set to end **After N occurrences** can be made longer, and a series that was ongoing or had an end date can be switched over to a count.
 
 - **Raise the number** and the extra dates are added after the last one. Nothing is added in the past.
-- **Switch a running series to a count** and it gets the dates that number promises.
+- **Switch a running series to a count** and WR-Games adds any dates it needs to reach that number.
 - **The number is the total for the whole series.** Dates you cancelled or deleted still count toward it, so 8 occurrences means 8 in all, not 8 more.
 
 <AccordionGroup>
   <Accordion title="The Save Was Refused" icon="circle-x">
     If you lower the number, or switch to a count smaller than the dates the series has already used, the save is refused with **This series has already used more dates than that, and cancelled or deleted dates still count. To end it sooner, cancel the dates you don't want.**
 
-    Nothing is cancelled for you. To end the series sooner, cancel the dates you don't want yourself.
+    WR-Games doesn't cancel any dates for you.
   </Accordion>
 
   <Accordion title="It Says Dates Are Missing" icon="triangle-alert">
@@ -95,35 +95,40 @@ A series set to end **After N occurrences** can be made longer, and a series tha
 
 ## Changing How Often a Series Repeats
 
-You can change the pattern of a series that's already running: every week to every other week, Thursdays to Tuesdays, weekly to monthly. All of those work the same way.
+You can change the pattern of a series that's already running: every week to every other week, Thursdays to Tuesdays, weekly to monthly.
 
-Cadence changes need one of the wider scopes: **This and all following** or **All upcoming events in the series**. **This event only** can move a single date, but it can't change the pattern. The two wider scopes re-space the same way; they just start from different places, one from the occurrence you're editing and one from the earliest occurrence still to come.
+To change the pattern, choose one of these when WR-Games asks how far your change should reach:
 
-That starting occurrence keeps its date if the date already fits the new pattern. If it doesn't fit, it moves forward to the first date that does. Everything after it re-spaces from there, and a series never moves earlier than it already was.
+- **This and all following** starts from the date you're editing.
+- **All upcoming events in the series** starts from the next date still to come.
 
-| Part of the Series | What a Cadence Change Does to It |
+**This event only** can move a single date, but it can't change the pattern.
+
+If the starting date fits the new pattern, it stays. If it doesn't, it moves to the next date that does. The dates after it follow the new pattern from there.
+
+| Part of the Series | What Happens When You Change the Pattern |
 | :-- | :-- |
-| Dates of upcoming events | Re-spaced from the first one |
+| Dates of upcoming events | Move to fit the new pattern |
 | Number of events | Stays the same |
-| RSVPs and attendees | Kept, nothing lost |
-| Occurrences you moved by hand | Re-spaced with the rest |
-| Notification to attendees | None at the time you save |
+| RSVPs | Stay |
+| Dates you moved yourself | Move with the rest |
+| Notification to attendees | None when you save |
 
 <Warning>
-  Attendees aren't told the dates moved. Nothing is cancelled, so no cancellation goes out, and people see a new date the next time they open the event. If they've already RSVPed, telling them is on you.
+  Let your attendees know about the new dates yourself. When you change the pattern, WR-Games doesn't tell them the dates moved. They'll see the new date when they open the event.
 </Warning>
 
-One message does go out on its own: when an occurrence shifts by three days or more, its usual 24-hour reminder is sent again against the new date. That's a reminder, not a notice that anything changed.
+The usual 24-hour reminder still goes out. If it already went out and the date then moves by three days or more, it's sent again before the new date.
 
 ### If the Setting Already Says What You Want
 
-Dates look wrong, and the cadence setting already reads what you wanted? Switch it to something else, save, then switch it back and save again. That second save re-spaces everything.
+If the dates look wrong but the pattern is already the one you want, switch to a different pattern and save. Then switch it back and save again. The second save moves the dates to fit.
 
-The round trip is needed because the reschedule only runs when the setting actually changes. Picking the value that's already stored isn't a change, so nothing moves, and nothing tells you nothing moved.
+Saving without changing the pattern doesn't move any dates.
 
 ### If the Series Has an End Date
 
-If the new spacing would push occurrences past the date the series is set to end, the save is refused and you'll see **This cadence doesn't fit before the series end date. Extend the end date or choose a shorter gap.** Nothing gets dropped or cancelled to make it fit. Do one of those two things and save again.
+If the new pattern would put dates past the series end date, it won't save and you'll see **This cadence doesn't fit before the series end date. Extend the end date or choose a shorter gap.** None of your dates are cancelled. Make one of those two changes and save again.
 
 ## How Many Upcoming Events You See
 
@@ -161,7 +166,7 @@ You can cancel one date or end the whole series. Both start from the **Manage** 
 
 ## The Series Landing Page
 
-Every recurring series has a dedicated landing page that lists all upcoming occurrences in chronological order. Members can browse future dates from one place and RSVP to whichever occurrences work for their schedule. Share the page's link with your group so everyone can see what's coming up.
+Every recurring series has its own page that lists its upcoming dates, soonest first. Members can open any date and RSVP to it. Share the page's link with your group so everyone can see what's coming up.
 
 <Columns cols={2}>
   <Card title="Creating Events" icon="calendar-plus" href="/features/creating-events">
