@@ -1,6 +1,6 @@
 ---
 title: "Import Your BG Stats Play History Into WR-Games"
-description: "Bring your full play log from BG Stats into WR-Games using a guided import wizard, and clear what the importer remembers when you need to."
+description: "Bring your plays from BG Stats into WR-Games with the import wizard, import again later, and clear your imported data when you need to."
 sidebarTitle: "BG Stats Import"
 hidden: true
 ---
@@ -9,7 +9,7 @@ hidden: true
   **BG Stats import is in beta.** We're slowly rolling it out to Founders at this time, so you may not see it yet.
 </Note>
 
-If you have been logging plays in BG Stats, you can bring your entire history into WR-Games without re-entering anything. The import wizard walks you through matching players, locations, and conflicts before anything is committed.
+If you log plays in BG Stats, you can bring your play history into WR-Games. The import wizard walks you through players, locations, and conflicts, and nothing is added until you finish.
 
 ## What You'll Need
 
@@ -22,10 +22,10 @@ Export a backup file from the BG Stats app on your phone. BG Stats calls this a 
     Go to **Settings → Integrations** and select **Import from BG Stats**.
   </Step>
   <Step title="Export Your Backup File">
-    In the BG Stats app, open **Settings** and export a backup. Save the `.json` file somewhere accessible on your device.
+    In the BG Stats app, open **Settings** and export a backup. Save the `.json` file somewhere you can find it on your device.
   </Step>
   <Step title="Upload the File">
-    Check **I agree, continue to file upload**, then select **Choose Backup File** and pick your `.json` backup. WR-Games reads it and queues it for processing.
+    Select **I agree, continue to file upload**, then select **Choose Backup File** and pick your `.json` backup. WR-Games reads the file and emails you when it's ready to review.
   </Step>
   <Step title="Work Through the Wizard">
     The wizard walks you through five screens in order:
@@ -34,7 +34,7 @@ Export a backup file from the BG Stats app on your phone. BG Stats calls this a 
     - **Locations**: Match your BG Stats location names to WR-Games venues, or mark them as custom locations.
     - **Conflicts**: For each play that differs from one you already have, choose which version to keep.
     - **Collection**: Choose which of your BG Stats games join your WR-Games collection.
-    - **Review**: See a full summary of everything that will be imported before you commit.
+    - **Review**: See everything that will be imported before you finish.
   </Step>
   <Step title="Commit the Import">
     Select **Commit Import** on the Review screen. Your plays are added to your personal play history right away. If the backup has no new plays, the button reads **Save Changes** or **Finish** instead.
@@ -77,9 +77,9 @@ The **Conflicts** screen shows plays in your backup that differ from a play you 
 
 **Keep WR-Games** is selected the first time, so a conflict you leave alone keeps your WR-Games play. After you import, WR-Games remembers the last version you chose and starts with that one next time.
 
-To answer them all at once, select **Keep All WR-Games** or **Replace All with BG Stats**.
+To answer them all at once, select **Keep All WR-Games** or **Replace All With BG Stats** (**Replace All** on a phone).
 
-**Same Night Logged Twice** means a friend already logged that game on the same day with you in it. Choose **Keep WR-Games** or **Replace with BG Stats** for each one. **Replace All with BG Stats** doesn't change these.
+**Same Night Logged Twice** means a friend already logged that game on the same day with you in it. Choose **Keep WR-Games** or **Replace with BG Stats** for each one. **Replace All With BG Stats** doesn't change these.
 
 To bring back a play you skipped, go to **Settings → Integrations**, find it under **Skipped Plays** and select **Unskip**. It comes back the next time you import that backup.
 
@@ -95,33 +95,33 @@ If you pick a backup that was exported before the last one you imported, WR-Game
 - **Import Anyway** continues with the older file. Plays you've changed in BG Stats since that backup can go back to how they were when you exported it, and your stats follow.
 
 <Note>
-  Re-importing the same BG Stats backup file is safe. WR-Games detects plays it has already seen and skips them. You will not end up with duplicates if you run the import more than once.
+  You can import the same backup more than once. Plays you've already imported are skipped, so you won't get duplicates.
 </Note>
 
 ## Adding Games to Your Collection
 
-The **Collection** screen, titled **Add Games to Your Collection**, lists eight statuses: **Owned games**, **Previously Owned**, **For Trade**, **Want**, **Want to Play**, **Want to Buy**, **Wishlist**, and **Preordered**. **Owned games** and **Want to Play** are checked to start with. Check or uncheck any of them, or use **Select All** and **Clear All**.
+The **Collection** screen, titled **Add Games to Your Collection**, lists eight statuses: **Owned games**, **Previously Owned**, **For Trade**, **Want**, **Want to Play**, **Want to Buy**, **Wishlist**, and **Preordered**. **Owned games** and **Want to Play** are selected to start with. Turn any of them on or off, or use **Select All** and **Clear All**.
 
-Your plays, players, locations, and challenges import the same whatever you check. Games you only played, with no status in BG Stats, aren't added.
+Your plays, players, locations, and challenges import the same whatever you select. Games you only played, with no status in BG Stats, aren't added.
 
 If you use **Skip to Review**, the statuses stay as they are. Review shows one line with what will be added, such as **Adding to your collection: Owned games, Want to Play**. Select **Change** next to it to go back and pick different ones.
 
 A few things to know:
 
-- **You can use BGG Sync too.** Run them in either order. Each game shows once in your collection.
+- **You can use BoardGameGeek (BGG) Sync too.** Run them in either order. Each game shows once in your collection.
 - **Importing again only adds.** It never removes a game or a status from your collection.
 - **Clearing your BG Stats data leaves these games in place.** They stay in your collection after a wipe.
 
 ## Changing Your Mind Mid-Import
 
-Nothing in the wizard reaches your play history until you commit, so you can back out of any part of it.
+Nothing in the wizard reaches your play history until you finish the import, so you can still change or cancel any of it.
 
 **To fix a single match**, open the actions menu (**⋯**) on that row and choose **Reset this row**. The row goes back to unmatched for this import only, and the match you saved on an earlier import is kept, so next time WR-Games recognizes that person again. If you had renamed that player, resetting the row also forgets the new name once you import. To fix several rows at once, select them, open **Bulk actions**, and choose **Reset**.
 
-**To throw out the whole upload**, go back to the BG Stats import page. A saved import gives you **Resume** to pick up where you left off, or **Start fresh** to clear it and upload a different backup. While an import is actively in progress, that second button reads **Cancel import** instead, and the same control sits inside the wizard.
+**To throw out the whole upload**, go back to the BG Stats import page. A saved import gives you **Resume** to pick up where you left off, or **Start fresh** to clear it and upload a different backup. While an import is actively in progress, that second button reads **Cancel Import** instead. You'll find **Cancel Import** inside the wizard, too.
 
 <Warning>
-  **Start fresh** and **Cancel import** discard your staged plays and every match you selected on that import, and there's no undo. Neither one touches plays already in your history, and neither one forgets the matches you saved on earlier imports.
+  **Start fresh** and **Cancel Import** discard that upload and every match you selected on it, and there's no undo. Neither one touches plays already in your history, and neither one forgets the matches you saved on earlier imports.
 </Warning>
 
 ## Items You Deleted in BG Stats
@@ -175,7 +175,7 @@ Three controls clear your play data or what the importer remembers about you. Th
 
 **Reset mappings** forgets who is who: which BG Stats player is which person, which location is which venue or platform, which locations you marked private, and the guest labels you renamed. Your next import asks about all of them from scratch, so mark any private locations again then.
 
-Every play you've already imported stays exactly where it is, and any play you deleted stays deleted when you import again. Your play tags stay too. This one is recoverable: match again on your next import and the memory rebuilds itself.
+Every play you've already imported stays exactly where it is, and any play you deleted stays deleted when you import again. Your play tags stay too. To set your matches up again, make them on your next import.
 
 Your challenges stay too, and any imported challenge you deleted stays deleted. An imported challenge that only counts certain locations shows 0 progress after a reset. To bring its progress back, import again and match those locations.
 
@@ -225,12 +225,12 @@ With either wipe, anyone who saved or copied a play you shared keeps it, with yo
 | Control | Where You Find It | What It Clears |
 | :-- | :-- | :-- |
 | **Reset this row** / **Reset** | Inside the import wizard | The match on the rows you picked, for this import only. Your saved match survives. |
-| **Start fresh** / **Cancel import** | BG Stats import page, or inside the wizard | The staged upload: its plays, and every match you selected on it. |
+| **Start fresh** / **Cancel Import** | BG Stats import page, or inside the wizard | The upload you haven't finished importing, and every match you selected on it. |
 | **Reset mappings** | Settings → Integrations, Danger zone | Every saved match, private location setting, and renamed guest label, for good. Your imported plays stay, and plays and challenges you deleted stay deleted. |
 | **Wipe BG Stats data** | Settings → Integrations, Danger zone | Every saved match, plus every play, challenge, game note, and play tag you imported from BG Stats, and the record of what you deleted. |
 | **Wipe Play Data** | Settings → Integrations, Danger zone | Everything **Wipe BG Stats data** clears, plus every other play, challenge, and play tag you have. |
 
-BGG sync keeps its own Reset and Wipe pair in the same Danger zone, and the two sets are independent: clearing your BG Stats data leaves your BGG collection alone, and resetting BGG sync leaves your imported plays alone.
+BGG Sync has its own **Danger zone** in **Settings → Integrations**. Clearing your BG Stats data doesn't change your BGG collection, and resetting BGG Sync doesn't change your imported plays.
 
 <Columns cols={3}>
   <Card title="Play Logging" icon="pen" href="/features/play-logging">
