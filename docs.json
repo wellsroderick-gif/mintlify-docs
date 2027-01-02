@@ -84,6 +84,7 @@
               "features/roles-and-permissions",
               "features/group-privacy",
               "features/group-announcements",
+              "groups/new-event-notices",
               "groups/why-cant-i-remove-a-game",
               "groups/meetup-integration",
               "groups/group-calendar-custom-entries",
